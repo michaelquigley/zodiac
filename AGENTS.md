@@ -20,9 +20,9 @@ This repository is public. The grimoire, Michael's own constellation, is private
 
 Terminus, mercurius, and ranger are public and can be named and described. Michael's stance on treating digitals with respect is part of the design and belongs here.
 
-## Example constellation
+## Reference constellation
 
-`example/` holds a reference constellation built only from public or invented material: guidance for the public tools, and role prose written for the purpose. It is where the scenarios in the design document are run and where the model is shown working.
+`reference/` holds a reference constellation built only from public or invented material: guidance for the public tools, and role prose written for the purpose. It is where the scenarios in the design document are run and where the model is shown working.
 
 Trials against a private constellation happen outside this repository. Bring back the finding, stated without the private specifics.
 

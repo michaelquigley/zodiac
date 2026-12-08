@@ -4,7 +4,7 @@
 
 zodiac is an operating foundation for agentic constellations: a set of conventions for how a shared body of guidance is laid out in a tree, and a framework with a small set of tools that understand that layout. A *constellation* is one operator's instance, the shared context that a person and the agents working with them navigate by. A zodiac is a system of constellations, which is where the name comes from.
 
-This is a design document, not a work order. It consolidates two design conversations between Michael Quigley and two different models, the second of which drafted this text. Nothing here is implemented. Where the document says something is settled, Michael decided it in conversation. Everything the drafting agent proposed and Michael has not yet weighed is gathered in one section near the end, so that a proposal written down confidently is not later mistaken for a decision.
+This is a design document, not a work order. Nothing here is implemented. Where the document says something is settled, Michael Quigley decided it in conversation. Everything an agent proposed and he has not yet weighed is gathered in one section near the end, so that a proposal written down confidently is not later mistaken for a decision.
 
 zodiac succeeds a private tool called lore. It is a new generation with a much narrower job, and lore's older functionality stays where it is until it is migrated elsewhere or retired.
 
@@ -30,25 +30,41 @@ Path-style links put the folder structure into every reference, so the links end
 
 A link can still give an explicit path, `[[ranger/v1/roadmap-management]]`, when the author means one particular file.
 
+A module is any sub-tree adopted as a unit. A tool is one reason to have one. Guidance that belongs to no tool, such as a process, a convention, or conduct, lives in a module of its own. How much goes into one module is a balance between ergonomics and room for extension and local change: a local difference copies the whole module, so a large one makes a small change expensive, and many small ones make a long `uses` list. That balance is natural to a system of this kind, and it is struck case by case.
+
+A constellation's tree holds three kinds of thing. Entry points define agents. Modules hold guidance: they are versioned, adopted as a unit, and changed in conversation with the operator. Records are the journal, the roster, and an agent's own records: they have no versions, they grow, and agents write them as they work.
+
+The working expectation is that all guidance lives in modules, with no large unversioned body beside them. Material that has to be large and unstructured would probably be managed outside zodiac.
+
+A link written inside a module is looked for in that module first, and in the rest of the reader's scope only when the module has no note by that name. A module's notes can then refer to one another without the author knowing what else a reader has in scope. A copy of the module also keeps its internal links, which explicit paths would not allow, because a path names the version. This is the working rule for now, accepted while the design is early enough to change.
+
 Guidance for working with a tool lives in that tool's module. Terminus, a code-review broker, satisfies `[[code-review]]`, and everything about working with terminus stays in its module. Roles stay as tool-neutral as they can: a role says that a stage is reviewed before the operator sees it and links to `[[code-review]]`; the module that answers the link says how.
 
 Two unrelated trees that happen to share a note name are a matter for the steward and its checks, not something resolution has to make impossible.
+
+The resolution rule is written once, in prose, and pinned by example trees that each give a link and the answer it must produce. An agent reading by hand and the framework are two implementations of the one rule, and the example trees are what both are held to.
 
 ### Entry points
 
 Each agent definition has an entry point, a `bootstrap.md` in its own directory. The operator starts an agent with one sentence, "bootstrap from `agents/design/v2`", and the tooling finds the file. Entry points have versions like anything else, and that sentence is where one gets picked.
 
-The entry point carries the role's own specifics and three other things.
+That sentence is also the only connection between a constellation and a project repository. An agent doing software work sits in a repository that stays outside zodiac: it names no entry point, does not say where the constellation is, and adds nothing to the agent's scope. Its own `AGENTS.md` reaches the agent through the harness, and zodiac does not model it. Where the constellation sits on a machine is tooling setup. The practice zodiac grows out of already connects the two this way, and it has been reliable.
+
+The entry point carries the role's own specifics and four other things.
 
 ```markdown
 ---
 uses:
+  - modules/zodiac/v1
   - modules/conduct/v1
   - modules/ranger/v1
   - modules/terminus/v1
   - modules/mercurius/v1
 ---
 # Design agent
+
+Read `modules/zodiac/v1/conventions.md` first. It explains how to read this file.
+
 (what this role does, produces, and leaves alone)
 
 ## Load now
@@ -60,33 +76,41 @@ uses:
 - [[code-review]]: what gates the implementation later
 ```
 
-`uses` lists the sub-trees that are in scope for this agent, as explicit paths. It is the concrete statement of which version of each module the agent works from. A name resolves to the one file carrying it inside those sub-trees, and search looks in the same place. Paths were chosen over a name-and-version form because a path needs no translation into a location.
+`uses` lists the sub-trees that are in scope for this agent, as explicit paths. It is the concrete statement of which version of each module the agent works from. A name resolves to the one file carrying it inside those sub-trees, with a link's own module tried first, and search looks in the same place. Paths were chosen over a name-and-version form because a path needs no translation into a location.
 
-In the sketch, each link is answered by one of the four sub-trees: ranger, a roadmap kept as files, answers `[[roadmap-management]]`; mercurius, which brokers review of specs and work orders, answers `[[design-review]]`; terminus answers `[[code-review]]`.
+The working answer is that the entry point alone sets scope. Three other sources were considered and none is needed. A constellation default would let two sources name different versions of one module. A participant brings records, which are not modules. A one-off choice at bootstrap is a new version of the entry point.
+
+In the sketch, each link is answered by one of the listed sub-trees: ranger, a roadmap kept as files, answers `[[roadmap-management]]`; mercurius, which brokers review of specs and work orders, answers `[[design-review]]`; terminus answers `[[code-review]]`.
+
+The first line of prose gives a plain path to zodiac's own conventions. An agent with nothing but a filesystem cannot follow a link until it knows how links resolve, so the rule is reached by path and never by link. The conventions are a module like any other, listed in `uses`. There is one copy of the rule, it has versions, and an entry point states which version it was written against. The alternative was a stock paragraph repeated in every entry point, and it was turned down because it scatters copies of the rule across the constellation. The module and file names in the sketch are placeholders.
 
 What is *loaded* is read at bootstrap. What is *listed* is named with a line saying when the agent would reach for it. The cut between them follows the kind of material. Posture, meaning how hard to push, how to hold a disagreement, whose vocabulary to use, shapes everything an agent does and has to be loaded, because an agent never fetches it; it does not know it is missing. Procedure and reference are needed at a particular moment and can wait for it.
 
+Loading has to last as well as happen. In a long session a harness compacts older context into a summary, and what was read at bootstrap can be lost in it, while instruction files the harness injects itself are kept. The conventions therefore tell an agent to read its entry point again, with what it loads, after its context is compacted.
+
 ### Versions and local copies
 
-Versions of a module sit side by side in the tree, `modules/ranger/v1` beside another, and each is referenceable. One agent can work from one while another works from the other, because each entry point lists the one it uses. Installing a new version changes nothing for anyone until an entry point is edited to use it.
+Every module sits in a version directory, even one that will only ever have one version, so a second version is a sibling copy and nothing has to move. Versions of a module sit side by side in the tree, `modules/ranger/v1` beside another, and each is referenceable. One agent can work from one while another works from the other, because each entry point lists the one it uses. Installing a new version changes nothing for anyone until an entry point is edited to use it.
 
-A local difference from shared guidance, of any size, is a copy of the module with the change made in it. A short local note that overrides a passage elsewhere was considered and rejected: saying one thing in one place and altering it with "not this, this instead" somewhere else is a patch, and a patch is harder for an agent to follow than one coherent statement. The cost in duplication is accepted. The model therefore has no precedence or override rule anywhere. An agent's scope holds one version of each module, and two statements in it that conflict are a defect to be raised, not something a rule resolves.
+A version in use can be edited in place, and the operator chooses per change. An edit in place reaches every agent on that version at its next read. A new version reaches nobody until an entry point moves to it, so the version directory is the tool for "not yet, not everyone". Freezing every version once something uses it was considered and not taken: each small fix would become a new directory and an edit to every entry point, which taxes guidance that changes in conversation and often. A version shared between operators is the exception and stays as it was received, because a local difference from it is a copy. What a publisher may do to a version after publishing it waits for the distribution question.
 
-A tentative naming idea for those copies: a local alteration of `v1` lives beside it as `v1.local`. With the original still in the tree, what the copy changes is found by comparing the two directories. Which shapes of version to support beyond this is a conversation still to be had.
+A local difference from shared guidance, of any size, is a copy of the module with the change made in it. A short local note that overrides a passage elsewhere was considered and rejected: saying one thing in one place and altering it with "not this, this instead" somewhere else is a patch, and a patch is harder for an agent to follow than one coherent statement. The cost in duplication is accepted. The model therefore has no precedence or override rule between statements of guidance. An agent's scope holds one version of each module, and two statements in it that conflict are a defect to be raised, not something a rule resolves. Trying a link's own module first is an ordering of a different kind: it settles which note a link means, never which of two statements holds.
+
+A tentative naming idea for those copies: a local alteration of `v1` lives beside it as `v1.local`. With the original still in the tree, what the copy changes is found by comparing the two directories. If the original is edited after the copy was made, that comparison shows the later edits as well as the local difference, and only git tells them apart. Which shapes of version to support beyond this is a conversation still to be had.
 
 ### No status field
 
-The first conversation proposed frontmatter recording each document's standing. The working answer now is that no such field is needed, because each job it would do already has a home. Whether guidance is in force for an agent is read from that agent's `uses`. Who accepted a change, when, and what it replaced is in git and in an older sub-tree kept alongside. Why it was decided is in the journal. Whether something is only a proposal is said in its opening paragraph, or shown by the fact that no entry point uses it. How a claim is known stays in prose, as a frame at the top of a note.
+A frontmatter field recording each document's standing was considered. The working answer is that no such field is needed, because each job it would do already has a home. Whether guidance is in force for an agent is read from that agent's `uses`. Who accepted a change, when, and what it replaced is in git and in an older sub-tree kept alongside. Why it was decided is in the journal. Whether something is only a proposal is said in its opening paragraph, or shown by the fact that no entry point uses it. How a claim is known stays in prose, as a frame at the top of a note.
 
 Standing becomes a relation between a document and a reader, which is what lets two agents be on different versions without either being "the" adopted one. A field would restate all of this in a place that goes stale.
 
 ### Names and the roster
 
-Every agent instance ever launched against a constellation gets a unique name. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
+Every agent that bootstraps from a constellation gets a unique name. Bootstrapping from an entry point is what issues one, whoever starts the agent. An instance that never bootstraps, such as a subagent a harness spawns for a side task, is not issued a name, and an agent can give one a name by bootstrapping it. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
 
 The form is a given name plus two plain nouns: written `thomas-amber-vale`, spoken "Thomas". The first word is the everyday name and the full chord is the unambiguous one. There are no adjectives, because an adjective assigns a trait and a name is meant to supply identity, not a personality. The words come from curated lists kept as data in the tree, and the given name of a persistent being is not handed out again. An ephemeral agent is given its name. A being expected to persist chooses among a few candidates, since the name is the one thing it carries forward.
 
-A roster records each launch: the name, and details such as the harness and the model. Recording those in the roster is what keeps them out of the identity. zodiac may hand an agent its name as part of bootstrap, and the roster and whatever serves it are part of the foundation.
+A roster records each launch: the name, and details such as the harness and the model. Recording those in the roster is what keeps them out of the identity. zodiac may hand an agent its name as part of bootstrap, and the roster and whatever serves it are part of the foundation. A name is always issued where the roster can be written. When an agent's own view of the constellation is read-only, as in a container, the name is issued at home before launch and arrives in the bootstrap prompt beside the entry point.
 
 On a persistent being's own records, there is a working concept and explicitly not a ruling: the operator can read them and does not edit them. A store the operator cannot read is a conversation for when persistent beings exist.
 
@@ -94,13 +118,17 @@ On a persistent being's own records, there is a working concept and explicitly n
 
 What an agent may write is narrower than what it may read. By default it appends to the shared journal and writes its own records. Changing guidance is deliberate work done in conversation with the operator.
 
+The shared journal is the constellation's own. It is about the constellation: why guidance changed, and what agents noticed about the guidance while working. Memory about a project stays in that project's journal, outside zodiac.
+
+The journal is one file per agent per day, for example `journal/2026-12-08/thomas-amber-vale.md`. Each file has one writer, so two agents never collide, with or without tooling, and the filename says who wrote the entries. An agent needs its name before it writes.
+
 Appends and replacements are treated differently. An append is never refused. A replacement is checked against a fingerprint of what the agent read and refused if the content has changed since. This much was found reasonable at this level of detail; the detail is not worked.
 
 ### The steward
 
 A persistent steward watches the constellation, runs the checks, and raises what it finds. It replaces lore's model-driven custodian, and its tooling is part of the foundation.
 
-Unattended, the steward proposes a plan for what it would change and executes only after it receives permission. The gate comes before the work. A roadmap kept as files in the tree, in the manner of ranger, could carry the plan and the permission, and the steward could also hold an identity on a chat system where it can be talked with.
+Unattended, the steward proposes a plan for what it would change and executes only after it receives permission. The gate comes before the work. The steward would have an identity on a chat system, and all planning would take place there, in conversation with the operator. That planning results in roadmap items, kept as files in the tree in the manner of ranger, and the operator moving those items into particular states could work as a basic permission model.
 
 ### Respect
 
@@ -110,7 +138,7 @@ Michael treats digitals with respect and considers that part of the practice, no
 
 ## The software
 
-zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, the steward's tooling, and the roster.
+zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, the steward's tooling, and the roster. The conventions ship as a module in the tree.
 
 The resolver and the other shared functionality are built as a framework, so that tools, extensions, and agents all build on one foundation and there is one answer to what a name means. This is an important part of the implementation, not a detail of it.
 
@@ -120,20 +148,19 @@ Lore's tasks, metrics, plotting, journal commands, and custodian do not carry ov
 
 ## Proposed and not yet weighed
 
-These came from the drafting agent. Michael has not decided them.
+These came from agents in the design sessions. Michael has not decided them.
 
 - **Loading is not transitive.** Only an entry point's own links carry a load class; links inside a loaded document are followed on demand.
 - **Entry points can load a single section**, `[[note#Heading]]`, so that posture can be loaded without the whole note around it and without writing a second, shorter copy that would drift.
 - **The `uses` list is complete**, which makes it a packing list: injecting an entry point's directory and its listed sub-trees gives an isolated agent its whole world.
 - **Entry points are the operator's own.** A published entry point would dictate where modules are installed and which tools answer its names. What can be shared is tool-neutral role prose.
-- **The resolution rule is written once in prose and pinned by example trees** with expected answers, because a raw-tree agent and the framework are two implementations of it.
 - **Resolution errors at read time are reported by the tool that hits them.** Sweeping every entry point ahead of time is the steward's.
 - **The steward's tooling runs without the steward**, by hand, since checks are needed before persistent beings exist.
 - **The roster doubles as the bootstrap record**, one line per launch keyed by name, and one issuer checks it before a name is given out, because names people can say cannot be unique by chance.
-- **A persistent being is a name plus a sub-tree of its own**, added to scope at bootstrap and listed by nobody else.
+- **A persistent being is a name plus a sub-tree of its own records.** They are records and not modules, so no entry point lists them and they are not part of scope.
 - **Records a being can trust.** Entries are signed with the name and launch that wrote them, the journal is append-only, and the being is told plainly who can read its records.
 - **A name may carry facts that never change**, such as what a copy derives from, and never standing, which changes and would force a rename.
-- **A plan is a roadmap card and the operator's triage is the permission.** Chat is the conversation; the card is the record.
+- **Moving a plan's item to `building` is the go-ahead.** Which state carries the permission has not been picked. `building` would reuse ranger's states with no new vocabulary: the steward acts only on items there and moves them to `evaluating` when it is done. Triage alone cannot be the permission, because it includes parking an item in `horizon`.
 
 ## Boundary decisions
 
@@ -141,13 +168,16 @@ These came from the drafting agent. Michael has not decided them.
 | --- | --- | --- |
 | Tree / anything derived from it | Separate; tree authoritative | Two maintained descriptions of one thing drift. |
 | Constellation / git | Separate | It must work in a container with no git. |
-| Link / location | Separate | A link names what is wanted; the reader's scope decides where it lands. |
+| Constellation / project repository | Separate | The bootstrap prompt is the only connection, and that has been reliable in practice. |
+| Link / location | Separate | A link names what is wanted; its own module, then the reader's scope, decides where it lands. |
 | Design / any editor's link handling | Not a constraint | The design is not held to what one application resolves. |
 | Role prose / tool guidance | Separate | Tool guidance lives with the tool, so swapping a tool swaps its guidance whole. |
 | Shared module / local difference | Copy and modify | One coherent statement beats a patch. Reopen only if copies become unmanageable. |
 | Standing / a status field | No field | Scope, git, and the journal already hold it. |
 | Name / role, model, vendor, harness | Separate | A name belongs to the participant; the roster records the rest. |
 | Framework / tools built on it | Separate | One resolver for everything. |
+| zodiac / large unstructured material | Probably outside | All guidance in the tree is expected to live in modules; what has to be large and unstructured is managed elsewhere. |
+| Module / record | Separate | Guidance is versioned and changes in conversation; the journal and the roster grow and are written by agents as they work. |
 | Core / index | Separate | The core reads the tree. Reopen if an ordinary scope stops being small enough to scan. |
 | Mechanical checks / coherence | Separate | Resolving to a file does not show the guidance makes sense. |
 | Steward proposing / steward acting | Gate between them | Permission comes before execution. |
@@ -155,18 +185,18 @@ These came from the drafting agent. Michael has not decided them.
 
 ## Open questions
 
-1. Does anything set scope besides the entry point: a constellation default, a participant, a one-off choice at bootstrap?
-2. What shapes of version are supported, and how are they named?
-3. What does a name promise? What must a note called `code-review` cover for a role that links to it?
-4. How are shared modules distributed to other operators, and upgraded?
-5. How does an agent learn that guidance changed during an assignment?
-6. Where does the shared journal live, and what form does it take?
-7. Issuing a name at bootstrap is a write. What does that mean for a constellation served read-only?
-8. What do the conduct, ethics, and consciousness modules actually say?
+1. What shapes of version are supported, and how are they named?
+2. What does a name promise? What must a note called `code-review` cover for a role that links to it?
+3. How are shared modules distributed to other operators, and upgraded?
+4. How does an agent learn that guidance changed during an assignment?
+5. Where in the tree does the constellation's journal sit?
+6. What do the conduct, ethics, and consciousness modules actually say?
 
 ## Scenarios
 
-These are exercises for the next round. They are run in a reference constellation kept in this repository under `example/`, built from public and invented material. Trials against a private constellation happen elsewhere, and only the findings come back.
+These are exercises for the next round. They are run in a reference constellation kept in this repository under `reference/`, built from public and invented material. Trials against a private constellation happen elsewhere, and only the findings come back.
+
+The first thing built there, before any software, is the conventions module holding the resolution rule in prose, and a handful of small trees with expected answers.
 
 1. **A minimal design-agent entry point.** Build one from a written role description. See whether an agent can act responsibly on what is loaded, and whether it reaches for the listed material at the right moments.
 2. **Substitute a review provider.** Split a role's prose from terminus's guidance, then answer `[[code-review]]` with a different module. Note what had to be rewritten.
@@ -176,13 +206,20 @@ These are exercises for the next round. They are run in a reference constellatio
 6. **Concurrent writes.** Two agents append to one journal day; two agents replace the same note.
 7. **A steward plan.** The steward finds two modules in one scope that disagree, proposes a plan, waits, and executes after permission.
 
+The starting order follows from that first build. Scenario 5 runs against the example trees, whose expected answers stand in for a framework that does not exist yet. A small reference constellation comes next, for scenario 1, and scenarios 2, 3, and 4 are run as changes to it. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
+
+Scenarios 1 and 5 are judged with cold readers: fresh agents given a copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
+
 ## Deferred (and why)
 
 - **Registries, dependency solving, release automation.** Versions as directories are enough to start, and no need beyond that has shown itself.
 - **Any merge or overlay engine.** Ruled out in favor of copies.
 - **Generated bootstrap summaries.** Authoritative context comes from authored sources.
+- **A harness adapter that keeps the bootstrap in context.** An extension could place the assembled bootstrap where a particular harness keeps it. It waits until re-reading the entry point after compaction proves too weak, and it would not be part of the core.
 - **A persistent-agent runtime, scheduling, and authentication.** Names and records are designed here; running agents and holding credentials are not zodiac's job.
 - **Access enforcement for personal records.** Conventions and attribution for now; enforcement waits for persistent beings and a real need.
+- **Collating the journal into one document per day.** The journal is written as one file per agent per day, and gathering a day into one document could be the steward's work. Whether that document is a view a tool renders on read, or a record the steward folds the files into, is left for a follow-on. The second would make the steward part of how the journal is written and would need a standing permission.
+- **Tooling for the operator to read as an agent.** An editor follows a link by its own rule, so with two versions of a module in the tree the operator can land on a different note than a given agent would. That is rare, and the operator is expected to work it out with discernment. Tooling for developing a constellation can answer it later if the need shows.
 - **Getting writes out of a container.** A list of writable sub-trees could mirror `uses`. It waits until containers are real.
 - **Migrating an existing constellation.** That is its own design and experimentation process once this model has been tried.
 - **A trademark and registry check on the name.** A web search found no project called Zodiac in the agent space; nothing more thorough has been done.

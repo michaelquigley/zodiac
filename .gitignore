@@ -1,0 +1,9 @@
+.idea
+go.work
+go.work.sum
+example/.lore/cache
+example/.lore/sessions
+/lore
+.claude
+.codex
+/.mega/environment.yaml
