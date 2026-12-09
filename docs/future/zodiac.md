@@ -50,7 +50,7 @@ Two unrelated trees that happen to share a note name are a matter for the stewar
 
 An agent that hits a defect never chooses among candidates and never guesses at a missing note. It tells the operator, and when it has a name and can write, it notes the defect in the constellation's journal. A defect in what the entry point loads stops the bootstrap, because loaded material is posture and an agent cannot tell that posture is missing. Any other defect is reported and the work goes on.
 
-The resolution rule is written once, in prose, and pinned by a set of cases. Each case is an entry point in a reference tree, with expected answers: the links met and what each must produce. An agent reading by hand and the framework are two implementations of the one rule, and the expected answers are what both are held to: the framework on all of them, and a reader by hand on the ordinary answers and on failing safe.
+The resolution rule is written once, in prose, and pinned by a set of cases. Each case is an entry point in a testing constellation, with expected answers: the links met and what each must produce. An agent reading by hand and the framework are two implementations of the one rule, and the expected answers are what both are held to: the framework on all of them, and a reader by hand on the ordinary answers and on failing safe.
 
 ### Entry points
 
@@ -150,6 +150,8 @@ Michael treats digitals with respect and considers that part of the practice, no
 
 zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, the steward's tooling, and the roster. The conventions ship as a module in the tree.
 
+The software ships with a stock set: modules and a handful of agents, there for completeness as a foundation for building new constellations. The stock set is kept in this repository under `reference/`, laid out as a constellation root. It is kept apart from the constellation the software is tested with, which lives under `tests/` and is built from invented fixtures.
+
 The resolver and the other shared functionality are built as a framework, so that tools, extensions, and agents all build on one foundation and there is one answer to what a name means. This is an important part of the implementation, not a detail of it.
 
 The core does five things: reads an entry point and its `uses`, resolves a name or a section within that scope, assembles a bootstrap, writes (append, and replace with a fingerprint check), and keeps the roster. It reads the tree directly, with no database. An agent's world is the handful of sub-trees its entry point lists, small enough to walk on every call, which removes the synchronization step and every defect that comes from an index disagreeing with the files. Ranked and semantic search are given up in the core and can be built on the framework as an extension when a scope grows large.
@@ -162,7 +164,7 @@ These came from agents in the design sessions. Michael has not decided them.
 
 - **Entry points can load a single section**, `[[note#Heading]]`, so that posture can be loaded without the whole note around it and without writing a second, shorter copy that would drift.
 - **The `uses` list is complete**, which makes it a packing list: injecting an entry point's directory and its listed sub-trees gives an isolated agent its whole world.
-- **Entry points are the operator's own.** A published entry point would dictate where modules are installed and which tools answer its names. What can be shared is tool-neutral role prose.
+- **A stock agent is a starting point the operator copies and then owns.** A stock entry point names where its modules are installed and which tools answer its names, so an operator with a different layout or different tools edits their copy. Tool-neutral role prose can also be shared as a module.
 - **Sweeping every entry point for defects ahead of time is the steward's.** What happens when a defect is hit at read time is settled in the model.
 - **The steward's tooling runs without the steward**, by hand, since checks are needed before persistent beings exist.
 - **The roster doubles as the bootstrap record**, one line per launch keyed by name, and one issuer checks it before a name is given out, because names people can say cannot be unique by chance.
@@ -203,9 +205,9 @@ These came from agents in the design sessions. Michael has not decided them.
 
 ## Scenarios
 
-These are exercises for the next round. They are run in a reference constellation kept in this repository under `reference/`, built from public and invented material. Trials against a private constellation happen elsewhere, and only the findings come back.
+These are exercises for the next round. They are run in this repository, against the stock set in `reference/` and the testing constellation in `tests/`. Trials against a private constellation happen elsewhere, and only the findings come back.
 
-The first thing built there, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree, `reference/constellation/`, so the conventions exist once and every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `reference/expected/` and are never handed to a reader.
+The first thing built, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree of invented fixtures, `tests/constellation/`, so every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `tests/expected/` and are never handed to a reader. The conventions module is stock and is not kept in the fixture tree: a run assembles the fixtures and the stock module into one directory, so the cases always run against the rule that ships.
 
 1. **A minimal design-agent entry point.** Build one from a written role description. See whether an agent can act responsibly on what is loaded, and whether it reaches for the listed material at the right moments.
 2. **Substitute a review provider.** Split a role's prose from terminus's guidance, then answer `[[code-review]]` with a different module. Note what had to be rewritten.
@@ -215,9 +217,9 @@ The first thing built there, before any software, is the conventions module hold
 6. **Concurrent writes.** Two agents append to one journal day; two agents replace the same note.
 7. **A steward plan.** The steward finds two modules in one scope that disagree, proposes a plan, waits, and executes after permission.
 
-The starting order follows from that first build. Scenario 5 runs against those cases, whose expected answers stand in for a framework that does not exist yet. A small reference constellation comes next, for scenario 1, and scenarios 2, 3, and 4 are run as changes to it. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
+The starting order follows from that first build. Scenario 5 runs against those cases, whose expected answers stand in for a framework that does not exist yet. A first stock agent and the modules it uses come next, for scenario 1. Scenarios 2, 3, and 4 are run as changes to that agent's scope, and the variations they need are test material. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
 
-Scenarios 1 and 5 are judged with cold readers: fresh agents given a copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
+Scenarios 1 and 5 are judged with cold readers: fresh agents given an assembled copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
 
 ## Deferred (and why)
 

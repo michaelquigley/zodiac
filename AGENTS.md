@@ -20,11 +20,11 @@ This repository is public. The grimoire, Michael's own constellation, is private
 
 Terminus, mercurius, and ranger are public and can be named and described. Michael's stance on treating digitals with respect is part of the design and belongs here.
 
-## Reference constellation
+## Stock set and testing constellation
 
-`reference/` holds a reference constellation built only from public or invented material: guidance for the public tools, and role prose written for the purpose. It is where the scenarios in the design document are run and where the model is shown working.
+`reference/` is the stock set that ships with zodiac: the modules and the handful of agents a new constellation is built from. It is laid out as a constellation root and is built only from public material or prose written for the purpose. What is written there is real guidance, not a fixture.
 
-The tree is `reference/constellation/`, and `reference/expected/` holds the answer each of its cases must give. A cold reader is handed a copy of the tree and never the answers. Some notes in the tree contain links that are missing or ambiguous on purpose; they are the cases, so do not repair them. `reference/README.md` says how a case is run.
+`tests/` holds the testing constellation. `tests/constellation/` is a tree of invented fixtures, and `tests/expected/` holds the answer each of its cases must give. The fixture tree does not contain the zodiac module. A run copies the fixtures and `reference/modules/zodiac` into one directory outside this repository, so the cases always run against the rule that ships. A cold reader is handed that assembled copy and never the answers. Some fixture notes contain links that are missing or ambiguous on purpose; they are the cases, so do not repair them. `tests/README.md` says how a case is run.
 
 Trials against a private constellation happen outside this repository. Bring back the finding, stated without the private specifics.
 

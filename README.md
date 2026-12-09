@@ -8,7 +8,9 @@ A *constellation* is the shared body of guidance that a person and the agents wo
 
 Design stage. Nothing is implemented yet. The design is in [docs/future/zodiac.md](docs/future/zodiac.md), which marks what is settled, what is proposed, and what is still open.
 
-[reference/](reference/) holds a reference constellation built from invented material: the resolution rule written in prose, a set of cases, and the answer each case must give. It is a working example of the layout, not reference documentation.
+[reference/](reference/) is the stock set that ships with zodiac: the modules and agents a new constellation is built from. So far it holds one module, the rule for reading a constellation, written in prose. It is not reference documentation.
+
+[tests/](tests/) holds a testing constellation built from invented material: a set of cases that pin that rule, and the answer each case must give.
 
 ## The idea in brief
 
