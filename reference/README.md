@@ -11,9 +11,11 @@ It is laid out as a constellation root, with modules under `modules/` and agents
 | `modules/zodiac/v1` | The rule for reading a constellation: what an entry point is, how a link resolves, and what to do when one does not. Every entry point points to its note by path. |
 | `modules/conduct/v1` | How to work: honesty about what is known, responsibility, who decides, and keeping proposals apart from decisions. |
 | `modules/ranger/v1` | Answers `[[roadmap-management]]`, for ranger's first convention. |
+| `modules/ranger/v2` | Answers `[[roadmap-management]]`, for ranger's second convention. |
 | `modules/mercurius/v1` | Answers `[[design-review]]`. |
 | `modules/terminus/v1` | Answers `[[code-review]]`. |
-| `agents/design/v1` | The design agent. |
+| `agents/design/v1` | The design agent, for projects on ranger's first convention. |
+| `agents/design/v2` | The same agent, for projects on ranger's second convention. It differs from `v1` in one line of `uses`. |
 
 Three more stock agents are still to be written: planning, implementation, and steward.
 
