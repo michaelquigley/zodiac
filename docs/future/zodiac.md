@@ -173,6 +173,7 @@ These came from agents in the design sessions. Michael has not decided them.
 - **A persistent being is a name plus a sub-tree of its own records.** They are records and not modules, so no entry point lists them and they are not part of scope.
 - **Records a being can trust.** Entries are signed with the name and launch that wrote them, the journal is append-only, and the being is told plainly who can read its records.
 - **A name may carry facts that never change**, such as what a copy derives from, and never standing, which changes and would force a rename.
+- **Carrying a local copy forward is a three-way merge.** The base is the original as it stood when the copy was made. For a shared module that stays as received, that base is still in the tree when a new version arrives beside it. For a module edited in place, the base is in git, at the commit that added the copy. Notes are written one paragraph per line, so the paragraph is the unit that conflicts.
 - **Moving a plan's item to `building` is the go-ahead.** Which state carries the permission has not been picked. `building` would reuse ranger's states with no new vocabulary: the steward acts only on items there and moves them to `evaluating` when it is done. Triage alone cannot be the permission, because it includes parking an item in `horizon`.
 
 ## Boundary decisions
@@ -209,7 +210,7 @@ These came from agents in the design sessions. Michael has not decided them.
 
 These are exercises for the next round. They are run in this repository, against the stock set in `reference/` and the testing constellation in `tests/`. Trials against a private constellation happen elsewhere, and only the findings come back.
 
-The first thing built, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree of invented fixtures, `tests/constellation/`, so every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `tests/expected/` and are never handed to a reader. The conventions module is stock and is not kept in the fixture tree: a run assembles the fixtures and the stock module into one directory, so the cases always run against the rule that ships.
+The first thing built, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree of invented fixtures, `tests/constellation/`, so every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `tests/expected/` and are never handed to a reader. The conventions module is stock and is not kept in the fixture tree: a run assembles the fixtures and the stock set into one directory, so the cases always run against the rule that ships.
 
 1. **A minimal design-agent entry point.** Build one from a written role description. See whether an agent can act responsibly on what is loaded, and whether it reaches for the listed material at the right moments.
 2. **Substitute a review provider.** Split a role's prose from terminus's guidance, then answer `[[code-review]]` with a different module. Note what had to be rewritten.

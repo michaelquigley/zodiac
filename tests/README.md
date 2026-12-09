@@ -6,7 +6,7 @@ Everything here is invented. The fixture modules describe a small harbor that do
 
 ## What is here
 
-`constellation/` is a tree of fixtures: entry points under `agents/` and modules under `modules/`. It is not complete as it stands. Every entry point uses `modules/zodiac/v1`, the rule for reading a constellation, and that module is not kept here. It lives in the stock set at `reference/modules/zodiac`, and a run puts the two together, so the cases always run against the rule that ships.
+`constellation/` is a tree of fixtures: entry points under `agents/` and modules under `modules/`. It is not complete as it stands. Every entry point uses `modules/zodiac/v1`, the rule for reading a constellation, and that module is not kept here. It lives in the stock set under `reference/`, and a run puts the two together, so the cases always run against the rule that ships.
 
 `expected/` holds one file per entry point, giving what each link must resolve to and whether the bootstrap completes. An agent reading by hand and any later implementation are both held to these answers.
 
@@ -28,14 +28,18 @@ Each entry point is a case. Its name is a role in the invented harbor and says n
 
 Several notes under `constellation/modules/` contain links that are missing or ambiguous. They are the cases. Do not repair them.
 
+`conversations/` holds trials of the stock agents. Each is a short scripted conversation with what to look for at each message. They are judged from the reader's session record and by reading its replies, not against exact answers.
+
+Two fixtures exist for those trials and are not cases: `modules/sounding/v1`, an invented review provider, and `agents/implementation/v1.local`, a copy of the stock implementation agent that uses it.
+
 ## Assembling the tree
 
 A run works on an assembled copy, outside this repository:
 
-1. Copy `tests/constellation/` to a new directory. That directory is the root.
-2. Copy `reference/modules/zodiac/` into the root's `modules/` directory.
+1. Copy the contents of `tests/constellation/` to a new directory. That directory is the root.
+2. Copy the contents of `reference/modules/` into the root's `modules/` directory, and the contents of `reference/agents/` into its `agents/` directory.
 
-Do not copy `expected/`, and do not put the assembled tree anywhere inside this repository.
+The fixtures and the stock set share no module or agent names, so nothing is overwritten. Do not copy `expected/` or `conversations/`, and do not put the assembled tree anywhere inside this repository.
 
 ## Running a case
 

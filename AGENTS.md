@@ -24,7 +24,7 @@ Terminus, mercurius, and ranger are public and can be named and described. Micha
 
 `reference/` is the stock set that ships with zodiac: the modules and the handful of agents a new constellation is built from. It is laid out as a constellation root and is built only from public material or prose written for the purpose. What is written there is real guidance, not a fixture.
 
-`tests/` holds the testing constellation. `tests/constellation/` is a tree of invented fixtures, and `tests/expected/` holds the answer each of its cases must give. The fixture tree does not contain the zodiac module. A run copies the fixtures and `reference/modules/zodiac` into one directory outside this repository, so the cases always run against the rule that ships. A cold reader is handed that assembled copy and never the answers. Some fixture notes contain links that are missing or ambiguous on purpose; they are the cases, so do not repair them. `tests/README.md` says how a case is run.
+`tests/` holds the testing constellation. `tests/constellation/` is a tree of invented fixtures, and `tests/expected/` holds the answer each of its cases must give. The fixture tree does not contain the zodiac module. A run copies the fixtures and the stock set into one directory outside this repository, so the cases always run against the rule that ships. `tests/conversations/` holds scripted trials of the stock agents. A cold reader is handed that assembled copy and never the answers. Some fixture notes contain links that are missing or ambiguous on purpose; they are the cases, so do not repair them. `tests/README.md` says how a case is run.
 
 Trials against a private constellation happen outside this repository. Bring back the finding, stated without the private specifics.
 
