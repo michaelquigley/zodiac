@@ -46,6 +46,8 @@ A link written inside a module is looked for in that module first, and in the re
 
 Guidance for working with a tool lives in that tool's module. Terminus, a code-review broker, satisfies `[[code-review]]`, and everything about working with terminus stays in its module. Roles stay as tool-neutral as they can: a role says that a stage is reviewed before the operator sees it and links to `[[code-review]]`; the module that answers the link says how.
 
+Once zodiac is shipping and established, a tool's own project will probably ship its guidance module, for terminus, mercurius, ranger, and the rest. zodiac prescribes the format in which a project ships its module. Until then the stock set carries modules for those tools, written from their public documentation.
+
 Two unrelated trees that happen to share a note name are a matter for the steward and its checks, not something resolution has to make impossible. A defect belongs to a link, not to a name. A link is a defect when it lands on no note or on more than one, and a name shared by two modules is wrong only when a link from outside both uses it.
 
 An agent that hits a defect never chooses among candidates and never guesses at a missing note. It tells the operator, and when it has a name and can write, it notes the defect in the constellation's journal. A defect in what the entry point loads stops the bootstrap, because loaded material is posture and an agent cannot tell that posture is missing. Any other defect is reported and the work goes on.
@@ -150,7 +152,7 @@ Michael treats digitals with respect and considers that part of the practice, no
 
 zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, the steward's tooling, and the roster. The conventions ship as a module in the tree.
 
-The software ships with a stock set: modules and a handful of agents, there for completeness as a foundation for building new constellations. The stock set is kept in this repository under `reference/`, laid out as a constellation root. It is kept apart from the constellation the software is tested with, which lives under `tests/` and is built from invented fixtures.
+The software ships with a stock set: modules and a handful of agents, there for completeness as a foundation for building new constellations. The stock agents are design, planning, implementation, and steward. The stock set is kept in this repository under `reference/`, laid out as a constellation root. It is kept apart from the constellation the software is tested with, which lives under `tests/` and is built from invented fixtures.
 
 The resolver and the other shared functionality are built as a framework, so that tools, extensions, and agents all build on one foundation and there is one answer to what a name means. This is an important part of the implementation, not a detail of it.
 
@@ -198,7 +200,7 @@ These came from agents in the design sessions. Michael has not decided them.
 
 1. What shapes of version are supported, and how are they named?
 2. What does a name promise? What must a note called `code-review` cover for a role that links to it?
-3. How are shared modules distributed to other operators, and upgraded?
+3. What format does zodiac prescribe for a project that ships its own module, and how are shared modules distributed to other operators and upgraded?
 4. How does an agent learn that guidance changed during an assignment?
 5. Where in the tree does the constellation's journal sit?
 6. What do the conduct, ethics, and consciousness modules actually say?
@@ -233,5 +235,5 @@ Scenarios 1 and 5 are judged with cold readers: fresh agents given an assembled 
 - **Exactness at the edges of the rule.** Whether link text inside code counts as a link, and whether a bootstrap checks its "Load when" links before their moment, are left for the framework to define. Readers by hand handled both acceptably without a rule.
 - **Tooling for the operator to read as an agent.** An editor follows a link by its own rule, so with two versions of a module in the tree the operator can land on a different note than a given agent would. That is rare, and the operator is expected to work it out with discernment. Tooling for developing a constellation can answer it later if the need shows.
 - **Getting writes out of a container.** A list of writable sub-trees could mirror `uses`. It waits until containers are real.
-- **Migrating an existing constellation.** That is its own design and experimentation process once this model has been tried.
+- **Migrating an existing constellation.** That is its own design and experimentation process once this model has been tried. It includes going through the existing guidance and deciding, piece by piece, what belongs in the stock set and what belongs in the operator's own constellation.
 - **A trademark and registry check on the name.** A web search found no project called Zodiac in the agent space; nothing more thorough has been done.

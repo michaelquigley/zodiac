@@ -6,8 +6,19 @@ It is laid out as a constellation root, with modules under `modules/` and agents
 
 ## What is here
 
-`modules/zodiac/v1/zodiac.md` is the rule for reading a constellation: what an entry point is, how a link resolves, and what to do when one does not. Every entry point points to it by path.
+| Path | What it is |
+| --- | --- |
+| `modules/zodiac/v1` | The rule for reading a constellation: what an entry point is, how a link resolves, and what to do when one does not. Every entry point points to its note by path. |
+| `modules/conduct/v1` | How to work: honesty about what is known, responsibility, who decides, and keeping proposals apart from decisions. |
+| `modules/ranger/v1` | Answers `[[roadmap-management]]`, for ranger's first convention. |
+| `modules/mercurius/v1` | Answers `[[design-review]]`. |
+| `modules/terminus/v1` | Answers `[[code-review]]`. |
+| `agents/design/v1` | The design agent. |
 
-That is the whole set so far. A handful of stock agents, and the modules they use, are still to be written.
+Three more stock agents are still to be written: planning, implementation, and steward.
+
+## Standing
+
+Everything except the zodiac module is a first draft. The conduct module's text is a draft of something the design still lists as an open question. The three tool modules are written here from each tool's public documentation. They are here for now: once zodiac is shipping and established, each tool's own project is expected to ship its guidance module.
 
 The cases that test the rule are in [tests/](../tests/), not here.
