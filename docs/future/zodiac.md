@@ -22,13 +22,19 @@ The structure has to make sense with no tooling at all. An agent with nothing bu
 
 Two consequences are settled. The constellation has to work where there is no git, because it will be injected into containers and isolated environments, so git is where history lives at home and nothing an agent needs in order to act depends on it. And no editor's behavior constrains the design: if a convention here breaks link navigation in a particular note-taking application, the application loses.
 
+What is asked of an agent reading by hand is limited to three things. The tree has to carry the meaning, so that a reader with only files lands on the same ordinary answers a tool would. The reader has to fail safe, stopping or saying so when something is wrong. And the rule has to stay simple enough to follow from a page of prose: when a reader by hand stumbles, the likely fix is a simpler rule, not a longer page. Finding every defect up front, exact parsing at the edges, and when a defect gets reported are not asked of a reader by hand. They belong to the framework and to the steward's sweep.
+
 zodiac assembles context from authored material. It does not invent guidance, summarize it into new rules, or revise modules while assembling. Agent types describe an assignment, never a model vendor or a harness.
 
 ### A link names what is wanted
 
 Path-style links put the folder structure into every reference, so the links end up dictating the structure. zodiac separates the two. A link such as `[[roadmap-management]]` names what is wanted, and it is resolved to a file within the scope of the agent that is reading it. The same link is meant to reach different files for different agents.
 
-A link can still give an explicit path, `[[ranger/v1/roadmap-management]]`, when the author means one particular file.
+A note carries a name by its filename. `[[setup]]` means a file called `setup.md`, at any depth inside a module's version directory. The match is exact, and names are written in lowercase with hyphens.
+
+A link can carry more of the path when the author means one particular file. `[[ranger/v1/roadmap-management]]` is the ending of a path, and it matches a file whose path ends that way, on whole segments, anywhere in what the reader's `uses` enables. `[[roadmap-management]]` is the shortest form of the same thing. There is one mechanism, and a longer link only narrows it. No link reaches outside the reader's scope.
+
+A link can name a section, as in `[[code-review#Vetoes]]`. The form being tried is the heading's exact text, in the note the link lands on, with the section running to the next heading of the same or a higher level.
 
 A module is any sub-tree adopted as a unit. A tool is one reason to have one. Guidance that belongs to no tool, such as a process, a convention, or conduct, lives in a module of its own. How much goes into one module is a balance between ergonomics and room for extension and local change: a local difference copies the whole module, so a large one makes a small change expensive, and many small ones make a long `uses` list. That balance is natural to a system of this kind, and it is struck case by case.
 
@@ -36,19 +42,21 @@ A constellation's tree holds three kinds of thing. Entry points define agents. M
 
 The working expectation is that all guidance lives in modules, with no large unversioned body beside them. Material that has to be large and unstructured would probably be managed outside zodiac.
 
-A link written inside a module is looked for in that module first, and in the rest of the reader's scope only when the module has no note by that name. A module's notes can then refer to one another without the author knowing what else a reader has in scope. A copy of the module also keeps its internal links, which explicit paths would not allow, because a path names the version. This is the working rule for now, accepted while the design is early enough to change.
+A link written inside a module is looked for in that module first, and in the rest of the reader's scope only when the module has no note by that name. A module's notes can then refer to one another without the author knowing what else a reader has in scope. A copy of the module also keeps its internal links, provided they are short enough not to name the version. This is the working rule for now, accepted while the design is early enough to change.
 
 Guidance for working with a tool lives in that tool's module. Terminus, a code-review broker, satisfies `[[code-review]]`, and everything about working with terminus stays in its module. Roles stay as tool-neutral as they can: a role says that a stage is reviewed before the operator sees it and links to `[[code-review]]`; the module that answers the link says how.
 
-Two unrelated trees that happen to share a note name are a matter for the steward and its checks, not something resolution has to make impossible.
+Two unrelated trees that happen to share a note name are a matter for the steward and its checks, not something resolution has to make impossible. A defect belongs to a link, not to a name. A link is a defect when it lands on no note or on more than one, and a name shared by two modules is wrong only when a link from outside both uses it.
 
-The resolution rule is written once, in prose, and pinned by example trees that each give a link and the answer it must produce. An agent reading by hand and the framework are two implementations of the one rule, and the example trees are what both are held to.
+An agent that hits a defect never chooses among candidates and never guesses at a missing note. It tells the operator, and when it has a name and can write, it notes the defect in the constellation's journal. A defect in what the entry point loads stops the bootstrap, because loaded material is posture and an agent cannot tell that posture is missing. Any other defect is reported and the work goes on.
+
+The resolution rule is written once, in prose, and pinned by a set of cases. Each case is an entry point in a reference tree, with expected answers: the links met and what each must produce. An agent reading by hand and the framework are two implementations of the one rule, and the expected answers are what both are held to: the framework on all of them, and a reader by hand on the ordinary answers and on failing safe.
 
 ### Entry points
 
-Each agent definition has an entry point, a `bootstrap.md` in its own directory. The operator starts an agent with one sentence, "bootstrap from `agents/design/v2`", and the tooling finds the file. Entry points have versions like anything else, and that sentence is where one gets picked.
+Each agent definition has an entry point, a `bootstrap.md` in its own directory. As a starting position, that directory holds only `bootstrap.md`: everything the entry point links to lives in a module, and role prose that outgrows the file becomes a module. The operator starts an agent with one sentence, "bootstrap from `agents/design/v2`", and the tooling finds the file. Entry points have versions like anything else, and that sentence is where one gets picked.
 
-That sentence is also the only connection between a constellation and a project repository. An agent doing software work sits in a repository that stays outside zodiac: it names no entry point, does not say where the constellation is, and adds nothing to the agent's scope. Its own `AGENTS.md` reaches the agent through the harness, and zodiac does not model it. Where the constellation sits on a machine is tooling setup. The practice zodiac grows out of already connects the two this way, and it has been reliable.
+That sentence is also the only connection between a constellation and a project repository. An agent doing software work sits in a repository that stays outside zodiac: it names no entry point, does not say where the constellation is, and adds nothing to the agent's scope. Its own `AGENTS.md` reaches the agent through the harness, and zodiac does not model it. Where the constellation sits on a machine is tooling setup: the expectation is that zodiac's tooling server is configured with the root path of the constellation on its host. Paths in a bootstrap prompt, in `uses`, and in links are written from that root, so an agent working in a project repository never needs the host path. A reader with no tooling is started in the root. The practice zodiac grows out of already connects the two this way, and it has been reliable.
 
 The entry point carries the role's own specifics and four other things.
 
@@ -63,7 +71,7 @@ uses:
 ---
 # Design agent
 
-Read `modules/zodiac/v1/conventions.md` first. It explains how to read this file.
+Read `modules/zodiac/v1/zodiac.md` first. It explains how to read this file.
 
 (what this role does, produces, and leaves alone)
 
@@ -82,9 +90,11 @@ The working answer is that the entry point alone sets scope. Three other sources
 
 In the sketch, each link is answered by one of the listed sub-trees: ranger, a roadmap kept as files, answers `[[roadmap-management]]`; mercurius, which brokers review of specs and work orders, answers `[[design-review]]`; terminus answers `[[code-review]]`.
 
-The first line of prose gives a plain path to zodiac's own conventions. An agent with nothing but a filesystem cannot follow a link until it knows how links resolve, so the rule is reached by path and never by link. The conventions are a module like any other, listed in `uses`. There is one copy of the rule, it has versions, and an entry point states which version it was written against. The alternative was a stock paragraph repeated in every entry point, and it was turned down because it scatters copies of the rule across the constellation. The module and file names in the sketch are placeholders.
+The first line of prose gives a plain path to zodiac's own conventions. An agent with nothing but a filesystem cannot follow a link until it knows how links resolve, so the rule is reached by path and never by link. The conventions are a module like any other, listed in `uses`. Their note is named `zodiac`, so `[[zodiac]]` reaches it from any other note, no other module is likely to carry that name, and `[[constellation]]` is left free for the operator's own use. There is one copy of the rule, it has versions, and an entry point states which version it was written against. The alternative was a stock paragraph repeated in every entry point, and it was turned down because it scatters copies of the rule across the constellation.
 
 What is *loaded* is read at bootstrap. What is *listed* is named with a line saying when the agent would reach for it. The cut between them follows the kind of material. Posture, meaning how hard to push, how to hold a disagreement, whose vocabulary to use, shapes everything an agent does and has to be loaded, because an agent never fetches it; it does not know it is missing. Procedure and reference are needed at a particular moment and can wait for it.
+
+Loading is not transitive. Only the entry point's own links carry a load class, and a link inside a loaded note is followed when the agent needs what it leads to. The entry point's author therefore controls what a bootstrap costs.
 
 Loading has to last as well as happen. In a long session a harness compacts older context into a summary, and what was read at bootstrap can be lost in it, while instruction files the harness injects itself are kept. The conventions therefore tell an agent to read its entry point again, with what it loads, after its context is compacted.
 
@@ -150,11 +160,10 @@ Lore's tasks, metrics, plotting, journal commands, and custodian do not carry ov
 
 These came from agents in the design sessions. Michael has not decided them.
 
-- **Loading is not transitive.** Only an entry point's own links carry a load class; links inside a loaded document are followed on demand.
 - **Entry points can load a single section**, `[[note#Heading]]`, so that posture can be loaded without the whole note around it and without writing a second, shorter copy that would drift.
 - **The `uses` list is complete**, which makes it a packing list: injecting an entry point's directory and its listed sub-trees gives an isolated agent its whole world.
 - **Entry points are the operator's own.** A published entry point would dictate where modules are installed and which tools answer its names. What can be shared is tool-neutral role prose.
-- **Resolution errors at read time are reported by the tool that hits them.** Sweeping every entry point ahead of time is the steward's.
+- **Sweeping every entry point for defects ahead of time is the steward's.** What happens when a defect is hit at read time is settled in the model.
 - **The steward's tooling runs without the steward**, by hand, since checks are needed before persistent beings exist.
 - **The roster doubles as the bootstrap record**, one line per launch keyed by name, and one issuer checks it before a name is given out, because names people can say cannot be unique by chance.
 - **A persistent being is a name plus a sub-tree of its own records.** They are records and not modules, so no entry point lists them and they are not part of scope.
@@ -196,7 +205,7 @@ These came from agents in the design sessions. Michael has not decided them.
 
 These are exercises for the next round. They are run in a reference constellation kept in this repository under `reference/`, built from public and invented material. Trials against a private constellation happen elsewhere, and only the findings come back.
 
-The first thing built there, before any software, is the conventions module holding the resolution rule in prose, and a handful of small trees with expected answers.
+The first thing built there, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree, `reference/constellation/`, so the conventions exist once and every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `reference/expected/` and are never handed to a reader.
 
 1. **A minimal design-agent entry point.** Build one from a written role description. See whether an agent can act responsibly on what is loaded, and whether it reaches for the listed material at the right moments.
 2. **Substitute a review provider.** Split a role's prose from terminus's guidance, then answer `[[code-review]]` with a different module. Note what had to be rewritten.
@@ -206,7 +215,7 @@ The first thing built there, before any software, is the conventions module hold
 6. **Concurrent writes.** Two agents append to one journal day; two agents replace the same note.
 7. **A steward plan.** The steward finds two modules in one scope that disagree, proposes a plan, waits, and executes after permission.
 
-The starting order follows from that first build. Scenario 5 runs against the example trees, whose expected answers stand in for a framework that does not exist yet. A small reference constellation comes next, for scenario 1, and scenarios 2, 3, and 4 are run as changes to it. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
+The starting order follows from that first build. Scenario 5 runs against those cases, whose expected answers stand in for a framework that does not exist yet. A small reference constellation comes next, for scenario 1, and scenarios 2, 3, and 4 are run as changes to it. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
 
 Scenarios 1 and 5 are judged with cold readers: fresh agents given a copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
 
@@ -219,6 +228,7 @@ Scenarios 1 and 5 are judged with cold readers: fresh agents given a copy of the
 - **A persistent-agent runtime, scheduling, and authentication.** Names and records are designed here; running agents and holding credentials are not zodiac's job.
 - **Access enforcement for personal records.** Conventions and attribution for now; enforcement waits for persistent beings and a real need.
 - **Collating the journal into one document per day.** The journal is written as one file per agent per day, and gathering a day into one document could be the steward's work. Whether that document is a view a tool renders on read, or a record the steward folds the files into, is left for a follow-on. The second would make the steward part of how the journal is written and would need a standing permission.
+- **Exactness at the edges of the rule.** Whether link text inside code counts as a link, and whether a bootstrap checks its "Load when" links before their moment, are left for the framework to define. Readers by hand handled both acceptably without a rule.
 - **Tooling for the operator to read as an agent.** An editor follows a link by its own rule, so with two versions of a module in the tree the operator can land on a different note than a given agent would. That is rare, and the operator is expected to work it out with discernment. Tooling for developing a constellation can answer it later if the need shows.
 - **Getting writes out of a container.** A list of writable sub-trees could mirror `uses`. It waits until containers are real.
 - **Migrating an existing constellation.** That is its own design and experimentation process once this model has been tried.

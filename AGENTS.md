@@ -24,6 +24,8 @@ Terminus, mercurius, and ranger are public and can be named and described. Micha
 
 `reference/` holds a reference constellation built only from public or invented material: guidance for the public tools, and role prose written for the purpose. It is where the scenarios in the design document are run and where the model is shown working.
 
+The tree is `reference/constellation/`, and `reference/expected/` holds the answer each of its cases must give. A cold reader is handed a copy of the tree and never the answers. Some notes in the tree contain links that are missing or ambiguous on purpose; they are the cases, so do not repair them. `reference/README.md` says how a case is run.
+
 Trials against a private constellation happen outside this repository. Bring back the finding, stated without the private specifics.
 
 ## Project rules
