@@ -99,6 +99,8 @@ The `conventions` field and the first line of prose both give a plain path to zo
 
 What is *loaded* is read at bootstrap. What is *listed* is named with a line saying when the agent would reach for it. The cut between them follows the kind of material. Posture, meaning how hard to push, how to hold a disagreement, whose vocabulary to use, shapes everything an agent does and has to be loaded, because an agent never fetches it; it does not know it is missing. Procedure and reference are needed at a particular moment and can wait for it.
 
+An entry point can load a single section, `[[note#Heading]]`, so posture can be loaded without the whole note around it and without a second, shorter copy that would drift.
+
 Loading is not transitive. Only the entry point's own links carry a load class, and a link inside a loaded note is followed when the agent needs what it leads to. The entry point's author therefore controls what a bootstrap costs.
 
 Loading has to last as well as happen. In a long session a harness compacts older context into a summary, and what was read at bootstrap can be lost in it, while instruction files the harness injects itself are kept. The conventions therefore tell an agent to read its entry point again, with what it loads, after its context is compacted.
@@ -167,7 +169,6 @@ Lore's tasks, metrics, plotting, journal commands, and custodian do not carry ov
 
 These came from agents in the design sessions. Michael has not decided them.
 
-- **Entry points can load a single section**, `[[note#Heading]]`, so that posture can be loaded without the whole note around it and without writing a second, shorter copy that would drift.
 - **The `uses` list is complete**, which makes it a packing list: injecting an entry point's directory and its listed sub-trees gives an isolated agent its whole world.
 - **A stock agent is a starting point the operator copies and then owns.** A stock entry point names where its modules are installed and which tools answer its names, so an operator with a different layout or different tools edits their copy. Tool-neutral role prose can also be shared as a module.
 - **Sweeping every entry point for defects ahead of time is the steward's.** What happens when a defect is hit at read time is settled in the model.

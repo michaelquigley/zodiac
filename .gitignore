@@ -7,3 +7,5 @@ example/.lore/sessions
 .claude
 .codex
 /.mega/environment.yaml
+.mercurius
+mercurius.yaml

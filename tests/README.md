@@ -25,6 +25,7 @@ Each entry point is a case. Its name is a role in the invented harbor and says n
 | `agents/apprentice/v1` | section links |
 | `agents/purser/v1` | whole segments |
 | `agents/chandler/v1`, `v2` | a defect under Load now against one under Load when |
+| `agents/lamplighter/v1` | a section link in an entry point's lists |
 
 Several notes under `constellation/modules/` contain links that are missing or ambiguous. They are the cases. Do not repair them.
 

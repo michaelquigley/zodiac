@@ -27,10 +27,10 @@ The framework is one package to begin with. It is cut into files by job (entry p
 These are named here so the stages can refer to them. Their exact fields are the implementer's to settle.
 
 - **Constellation.** A root directory. Everything is read through it, and it refuses any path that leaves the root.
-- **Entry point.** Parsed from a `bootstrap.md`: the `conventions` path, the `uses` list, the body, and the links under "Load now" and "Load when" with the text that follows each.
+- **Entry point.** Parsed from a `bootstrap.md`: the `conventions` path, the `uses` list, the body, the link that begins each item under "Load now" and "Load when" with the text that follows it, and the links in its prose. A link later in a list item counts as prose.
 - **Link.** The text inside the brackets, split into a path ending and an optional heading, with the file it was written in.
 - **Resolution.** The result of resolving one link: the note it lands on, or a defect. For a section, the heading it starts at and where it stops.
-- **Defect.** The file the link is written in, the link, whether it is missing or ambiguous, and the candidates. A defect is a value that is returned. It is never a Go error.
+- **Defect.** The file the link is written in, the link, whether it is missing or ambiguous, and the candidates. For a section link whose note was found, it also carries that note, and the candidates for a repeated heading are the note's path with each heading's line. A defect is a value that is returned. It is never a Go error.
 
 ## Reading the tree
 
@@ -38,7 +38,7 @@ Four details that the fixtures will exercise and the rule fixes:
 
 - **A note is a file ending in `.md`** under a module's directory, at any depth. Its path from the root, with `.md` removed, is what a link is matched against, on whole segments and exactly.
 - **Links are found by scanning the text**, not with a single pattern, because text inside an inline code span or a fenced code block is not a link. The scanner tracks whether it is inside a fence or a span and skips both.
-- **A heading is a line that starts with `#` outside a fenced code block.** A section runs to the next heading of the same level or higher, or to the end of the note.
+- **A heading is a line of one to six `#` characters followed by a space or by the end of the line, outside a fenced code block.** A line such as `#tag` is not a heading. A section runs to the next heading of the same level or higher, or to the end of the note.
 - **Own module first.** The module of a note is the `uses` entry its path sits under. A link is tried there, and only when nothing matches is it tried across every module in `uses`. A link written in the entry point starts across every module.
 
 ## The test data
@@ -51,7 +51,7 @@ entry: agents/harbormaster/v1
 bootstrap: completes        # or: stops
 links:
   - in: agents/harbormaster/v1/bootstrap.md
-    list: load-now          # load-now or load-when; left out for a link inside a note
+    list: load-now          # load-now or load-when; left out for a link in the entry point's prose or inside a note
     link: arrivals
     lands: modules/harbor/v1/arrivals.md
   - in: modules/harbor/v1/arrivals.md
@@ -74,6 +74,22 @@ A link to a section adds where the section starts and stops:
       until: "## Lighting"   # left out when the section runs to the end of the note
 ```
 
+A defect in a section link names the note that was found. A repeated heading lists each occurrence by line:
+
+```yaml
+  - in: modules/lantern/v1/lighting.md
+    link: setup#Dousing
+    defect: missing
+    note: modules/lantern/v1/setup.md     # the note was found; the heading was not
+  - in: modules/lantern/v1/lighting.md
+    link: "faults#What to do"
+    defect: ambiguous
+    note: modules/lantern/v1/faults.md
+    candidates:
+      - modules/lantern/v1/faults.md:7
+      - modules/lantern/v1/faults.md:15
+```
+
 A test helper assembles the tree the way `tests/README.md` describes, into a temporary directory: the fixtures, then the stock modules and agents on top. Every test that resolves anything runs against that assembled tree, so the tests exercise the stock zodiac module that ships.
 
 ## Stages
@@ -82,39 +98,60 @@ Each stage is built, brought through code review, and accepted before the next b
 
 ### Stage 1: the resolver, against the cases
 
-Set up the module, the `Makefile`, and the framework package. Convert the fourteen expected files to the data shape above. Build entry-point reading, link finding, and resolution, including sections.
+Set up the module, the `Makefile`, and the framework package. Convert the fifteen expected files to the data shape above. Build entry-point reading, link finding, and resolution, including sections.
 
-It is done when a test walks all fourteen cases and, for every link listed in every expected file, the resolver gives the expected result: the note, the section bounds, or the defect with its candidates in sorted order.
+It is done when:
+
+- A test walks all fifteen cases. For each source file an expected file names, it first finds the links in that file's text and compares them, and the list each one is in, with the expected rows, so a link that vanished from a fixture or moved between lists fails the test. Then, for every link listed, the resolver gives the expected result: the note, the section bounds, or the defect with its candidates in order.
+- A separate test covers fenced code, which no case in the tree exercises. It uses a note with a link and a heading inside a fenced block, and a real link and a real heading after it, and only the real ones count. The same note has a line beginning `#tag` inside a section, and that section comes back whole.
+- A source file outside the named scope is refused. Resolving a link for `agents/pilot/v1` as written in `modules/tide/v1/tide-table.md`, which exists in the tree and is not in that entry point's `uses`, is an error and not an answer. So is `agents/implementation/v1.local/bootstrap.md` as a source when the named entry point is `agents/implementation/v1`: the two paths begin the same way, and scope is decided on whole directory names, not on the start of a path.
 
 ### Stage 2: bootstrap and check
 
 Build the two operations that sit on the resolver.
 
-`bootstrap` returns, in order: the conventions note, the entry point's text, each "Load now" note, and the "Load when" list with what each link resolves to. A defect under "Load now" fails it and names every such defect. A defect under "Load when" is returned with it as a warning.
+`bootstrap` returns, in order: the conventions note, the entry point's text, each "Load now" note, and the "Load when" list with what each link resolves to. Each piece of text comes with the path from the root of the file it was read from, and `follow` returns the same for the note it lands on. Where a "Load now" link names a section, only that section's text is returned. A "Load when" note is opened to confirm a named heading and none of its text is returned. A defect under "Load now" fails it and names every such defect. A defect in any other link in the entry point, under "Load when" or in the prose, is returned with it as a warning.
 
-`check` resolves every link in an entry point and in every note of every module it uses, and returns the defects. With no entry point named it finds every `bootstrap.md` under the root whose frontmatter declares `uses`.
+`check` resolves every link in an entry point and in every note of every module it uses, and returns the defects. With no entry point named, which only the command line allows, it looks at every `bootstrap.md` under the root. A file whose frontmatter cannot be read is reported as an error under its path, and the sweep carries on. A file is passed over only when its frontmatter reads cleanly and declares no `uses`. Its result is grouped by entry point, each with its own list of defects, so a sweep of the whole root never mixes one agent's answers with another's. An entry point that cannot be read is reported in its group as an error, and the sweep carries on. That covers a `conventions` path that names no file or lies outside the entry point's modules, which reading an entry point always checks.
 
-It is done when the expected `bootstrap` field holds for all fourteen cases, the two chandler cases fail and warn as the specification says, and `check` over the assembled tree reports every defect the expected files list and no defect in the stock set.
+It is done when all of these hold.
+
+For `bootstrap`:
+
+- The expected `bootstrap` field holds for all fifteen cases, and the two chandler cases fail and warn as the specification says.
+- For the deckhand, the paths it returns are, in order: the conventions note, the entry point, the lantern's trimming note, and the ferry's crossing note.
+- The two note paths from that answer, given back to the resolver as the source of `[[setup]]`, give the lantern's note for one and the ferry's for the other.
+- The lamplighter case returns exactly its one loaded section, says where its listed "Lighting" section lands without returning any of that section's text, and warns about its missing heading.
+- A test entry point with a broken link in its prose, and a second broken link in the text of a "Load now" item, bootstraps with both defects as warnings and loads neither.
+- A test entry point whose `conventions` path names no file fails.
+
+For `check`:
+
+- Over the assembled tree it reports every defect the expected files list, and no defect in the stock set.
+- It reaches notes a reader would never load. `[[v1/setup]]` in `modules/harbor/v1/departures.md` is reported as ambiguous under `agents/dispatcher/v1` and as missing under `agents/lampkeeper/v2`, which uses the harbor module and never loads that note.
+- It reads notes below the top of a module. The test adds a broken link to `modules/almanac/v1/tables/moon.md` in its temporary copy of the tree, not in the fixture, and that defect is reported under `agents/navigator/v1` and under no entry point that does not use the almanac.
+- An entry point whose `conventions` path names no file is reported as an error and not as clean.
+- A `bootstrap.md` with broken frontmatter is reported by the whole-root sweep as an error under its path, and the rest of the sweep completes.
 
 ### Stage 3: the command line
 
-Build `cmd/zodiac` and `internal/config`. `zodiac bootstrap <entry>`, `zodiac follow <entry> <link> --from <file>`, and `zodiac check [<entry>...]` print for a person by default and print JSON with `--json`.
+Build `cmd/zodiac` and `internal/config`. `zodiac bootstrap <entry>`, `zodiac follow <entry> <link> --from <file>`, and `zodiac check [<entry>...]` print for a person by default and print JSON with `--json`. When `--from` is left out, the link is taken as written in the entry point itself.
 
 It is done when each command gives the same answers as the framework for the cases, the root is found in the specified order, and the command stops with a clear message when no root is named.
 
 ### Stage 4: the server
 
-Build `internal/mcpserver` and `zodiac serve`. The three tools take the entry point on every call and return the same results as the command line's JSON. The server holds nothing between calls.
+Build `internal/mcpserver` and `zodiac serve`. The three tools take the entry point on every call, `check` included, and return the same results as the command line's JSON. The server holds nothing between calls.
 
 Write `docs/current/` for the first time, describing what is built, and add a `CHANGELOG.md` in the form terminus uses. Update the README's status.
 
-It is done when a test drives each tool through the server against the assembled tree and gets the framework's answers, and a second call after a fresh server start gives the same result as the first.
+It is done when a test drives each tool through the server against the assembled tree and gets the framework's answers, and two more tests hold on one running server. The first alternates calls between `agents/design/v1` and `agents/design/v2` and gets each one's own answer for `roadmap-management` every time. The second edits a note in the assembled tree between two calls and sees the new text on the second, which a server that cached its reads would fail.
 
 ## Hazards
 
-- **The path edge.** The specification's one contract is that nothing outside the named entry point's scope is returned. Every read goes through the constellation type, which rejects a path with `..` in it or one that resolves outside the root. A symbolic link is not followed.
+- **The path edge.** The specification's one contract is that nothing outside the named entry point's scope is returned. Every read goes through the constellation type, which rejects a path with `..` in it or one that resolves outside the root. A symbolic link is not followed. Whether a path is inside a directory is decided on whole segments, because a local copy such as `v1.local` sits beside `v1` with a name that begins the same way.
 - **Three statements of one rule.** The stock note, the expected files, and this code have to agree. A test that fails after a change to the note is doing its job.
-- **Candidate order.** Candidates for an ambiguous link are returned sorted by path, so results are stable across filesystems.
+- **Candidate order.** Candidates for an ambiguous link are returned sorted by path, so results are stable across filesystems. Candidates for a repeated heading share a path and are ordered by line number, as numbers and not as text, so line 7 comes before line 15.
 - **Frontmatter is tolerant.** An entry point may carry fields the framework does not know. They are ignored, not rejected.
 - **The fixtures carry defects on purpose.** `check` over the test tree is supposed to find them. Do not repair a fixture to make a test pass.
 

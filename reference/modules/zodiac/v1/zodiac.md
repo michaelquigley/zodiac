@@ -34,6 +34,10 @@ The prose under the title says what the role does.
 
 An entry point may have only one of the two lists.
 
+A link in either list can name a section. Then that section is what you load, not the whole note.
+
+Each item in a list begins with the link it lists. A link later in the same item is an ordinary link, like one in the prose above the lists: it is not loaded with the item, and you follow it when you need it.
+
 A note you read will have links of its own. They are not loaded with it. Follow one when you need what it leads to.
 
 ## Following a link
