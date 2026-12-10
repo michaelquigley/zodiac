@@ -1,4 +1,5 @@
 ---
+conventions: modules/zodiac/v1/zodiac.md
 uses:
   - modules/zodiac/v1
   - modules/ferry/v1

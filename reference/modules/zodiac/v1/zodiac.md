@@ -24,6 +24,8 @@ If you are reading the files directly, the root is the directory that the path i
 
 `uses` is the list at the top of the file, between the `---` lines. Each line names a module directory, written from the root. Those modules are your scope, and your scope is all the guidance you work from. The tree may hold other modules and other versions of your modules. They are not in your `uses`, so you do not read them, follow links into them, or search them.
 
+`conventions`, in the same block, gives the path to this note. zodiac's tools use it to hand you this note along with your bootstrap.
+
 The prose under the title says what the role does.
 
 `Load now` lists links. Read each note they lead to, in order, before you do anything else. These notes are how you are expected to work.
@@ -45,6 +47,8 @@ A file matches a link when its path from the root, with the `.md` taken off, end
 - It does not match `[[kiln/firing]]`, because the path does not end that way.
 
 Names are lowercase, with hyphens between words. The short form is the usual one. A longer link only narrows which file is meant.
+
+Double square brackets inside code are not a link. That is how this note can show you examples: text in an inline code span or in a fenced code block is never followed.
 
 Where you look depends on where the link is written.
 
