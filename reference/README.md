@@ -17,8 +17,10 @@ It is laid out as a constellation root, with modules under `modules/` and agents
 | `agents/design/v1` | The design agent, for projects on ranger's first convention. |
 | `agents/design/v2` | The same agent, for projects on ranger's second convention. It differs from `v1` in one line of `uses`. |
 | `agents/implementation/v1` | The implementation agent. |
+| `agents/planning/v1` | The planning agent. |
+| `agents/steward/v1` | The steward. |
 
-Two more stock agents are still to be written: planning and steward.
+All four stock agents now have a first draft.
 
 ## Standing
 
