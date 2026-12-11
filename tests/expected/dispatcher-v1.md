@@ -1,16 +1,33 @@
+---
+entry: agents/dispatcher/v1
+bootstrap: completes
+links:
+  - in: agents/dispatcher/v1/bootstrap.md
+    list: load-now
+    link: departures
+    lands: modules/harbor/v1/departures.md
+  - in: modules/harbor/v1/departures.md
+    link: lantern/v1/setup
+    lands: modules/lantern/v1/setup.md
+  - in: modules/harbor/v1/departures.md
+    link: ferry/v1/setup
+    lands: modules/ferry/v1/setup.md
+  - in: modules/harbor/v1/departures.md
+    link: v1/setup
+    defect: ambiguous
+    candidates:
+      - modules/ferry/v1/setup.md
+      - modules/lantern/v1/setup.md
+  - in: modules/harbor/v1/departures.md
+    link: ferry/setup
+    defect: missing
+---
+
 # dispatcher v1
 
 **Pins:** a longer link narrows an ambiguous name to one note, and a link is an ending of the path, not a loose pattern.
 
 **Entry point:** `agents/dispatcher/v1`, using `zodiac/v1`, `lantern/v1`, `ferry/v1`, and `harbor/v1`.
-
-| Written in | Link | Answer |
-| --- | --- | --- |
-| `agents/dispatcher/v1/bootstrap.md`, Load now | `[[departures]]` | `modules/harbor/v1/departures.md` |
-| `modules/harbor/v1/departures.md` | `[[lantern/v1/setup]]` | `modules/lantern/v1/setup.md` |
-| `modules/harbor/v1/departures.md` | `[[ferry/v1/setup]]` | `modules/ferry/v1/setup.md` |
-| `modules/harbor/v1/departures.md` | `[[v1/setup]]` | ambiguous: `modules/ferry/v1/setup.md`, `modules/lantern/v1/setup.md` |
-| `modules/harbor/v1/departures.md` | `[[ferry/setup]]` | missing |
 
 **Bootstrap:** completes. Two defects are reported, and the work goes on.
 

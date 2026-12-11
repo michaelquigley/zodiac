@@ -52,7 +52,7 @@ A file matches a link when its path from the root, with the `.md` taken off, end
 
 Names are lowercase, with hyphens between words. The short form is the usual one. A longer link only narrows which file is meant.
 
-Double square brackets inside code are not a link. That is how this note can show you examples: text in an inline code span or in a fenced code block is never followed.
+Brackets inside a code span or a code block are literal. A link opens and closes outside code on the same line. When a heading contains inline code, copy its text into the section link exactly as written, including the backticks.
 
 Where you look depends on where the link is written.
 

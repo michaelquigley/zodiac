@@ -34,7 +34,7 @@ A note carries a name by its filename. `[[setup]]` means a file called `setup.md
 
 A link can carry more of the path when the author means one particular file. `[[ranger/v1/roadmap-management]]` is the ending of a path, and it matches a file whose path ends that way, on whole segments, anywhere in what the reader's `uses` enables. `[[roadmap-management]]` is the shortest form of the same thing. There is one mechanism, and a longer link only narrows it. No link reaches outside the reader's scope.
 
-Link text inside code, whether an inline code span or a fenced code block, is not a link.
+A link opens and closes outside code on the same line. It can contain an inline code span, whose backticks are part of the target.
 
 A link can name a section, as in `[[code-review#Vetoes]]`. The form being tried is the heading's exact text, in the note the link lands on, with the section running to the next heading of the same or a higher level.
 
@@ -89,7 +89,7 @@ Read `modules/zodiac/v1/zodiac.md` first. It explains how to read this file.
 - [[code-review]]: what gates the implementation later
 ```
 
-`uses` lists the sub-trees that are in scope for this agent, as explicit paths. It is the concrete statement of which version of each module the agent works from. A name resolves to the one file carrying it inside those sub-trees, with a link's own module tried first, and search looks in the same place. Paths were chosen over a name-and-version form because a path needs no translation into a location.
+`uses` lists the sub-trees that are in scope for this agent, as explicit paths. It is the concrete statement of which version of each module the agent works from. A name resolves to the one file carrying it inside those sub-trees, with a link's own module tried first, and search looks in the same place. Paths were chosen over a name-and-version form because a path needs no translation into a location. No entry may sit inside another, because a note's module is the one entry its path sits under. Beyond that the layout is the operator's: nothing requires a particular directory name or depth.
 
 The working answer is that the entry point alone sets scope. Three other sources were considered and none is needed. A constellation default would let two sources name different versions of one module. A participant brings records, which are not modules. A one-off choice at bootstrap is a new version of the entry point.
 

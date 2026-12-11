@@ -20,6 +20,8 @@ The module path is `github.com/michaelquigley/zodiac`, and the layout follows te
 | `internal/mcpserver/` | The stdio server and its three tools, on the Go MCP SDK. |
 | `Makefile` | `build`, `test`, and `clean`, as in terminus. `make test` runs the tests and `go vet`. |
 
+Beyond the house recipe the framework has one dependency, `github.com/yuin/goldmark`, for the structure of a markdown note. Several sibling projects already use it.
+
 The framework is one package to begin with. It is cut into files by job (entry point, links, resolution, bootstrap, check), not into packages, because the pieces share the same few types and nothing outside this repository imports them yet.
 
 ## The framework's types
@@ -34,11 +36,13 @@ These are named here so the stages can refer to them. Their exact fields are the
 
 ## Reading the tree
 
-Four details that the fixtures will exercise and the rule fixes:
+Six details that the fixtures will exercise and the rule fixes:
 
 - **A note is a file ending in `.md`** under a module's directory, at any depth. Its path from the root, with `.md` removed, is what a link is matched against, on whole segments and exactly.
-- **Links are found by scanning the text**, not with a single pattern, because text inside an inline code span or a fenced code block is not a link. The scanner tracks whether it is inside a fence or a span and skips both.
-- **A heading is a line of one to six `#` characters followed by a space or by the end of the line, outside a fenced code block.** A line such as `#tag` is not a heading. A section runs to the next heading of the same level or higher, or to the end of the note.
+- **The structure of a note comes from goldmark, not from a hand-written scanner.** Each note is parsed once per call, and the parse is asked three things: where the code is (inline spans, fenced blocks, and indented blocks), where the headings are and at what level, and where each list item begins and ends. The framework's own work starts there: it finds opening and closing link brackets outside code on the same line, takes the target from the source between them (including any inline code), decides where a section ends, and takes the description of a listed link from its list item. What counts as code or as a heading is whatever standard markdown says, which is also what a reader by hand assumes.
+- **Text is always sliced from the file by position.** The parse supplies positions and nothing else. Whatever is returned, a whole note, a section, or a description, is the author's bytes cut from the source, never text rebuilt from the parsed tree.
+- **A section runs from its heading to the next heading of the same level or higher, or to the end of the note.** Headings come from the parse, so a line such as `#tag`, or a `#` line inside code, is not one.
+- **A `uses` entry is an explicit path, and it is checked when an entry point is read.** Each entry has to be a relative path from the root with no `..`, naming an existing directory that is not a symbolic link and is not the root itself. No entry may sit inside another, and none may appear twice, because a note's module is the `uses` entry its path sits under and that has to be one entry. Nothing requires the name `modules/` or a fixed depth: the layout is the operator's, and the software cannot tell a version directory from any other. A bad entry is an error in the entry point, not a link defect.
 - **Own module first.** The module of a note is the `uses` entry its path sits under. A link is tried there, and only when nothing matches is it tried across every module in `uses`. A link written in the entry point starts across every module.
 
 ## The test data
@@ -103,7 +107,9 @@ Set up the module, the `Makefile`, and the framework package. Convert the fiftee
 It is done when:
 
 - A test walks all fifteen cases. For each source file an expected file names, it first finds the links in that file's text and compares them, and the list each one is in, with the expected rows, so a link that vanished from a fixture or moved between lists fails the test. Then, for every link listed, the resolver gives the expected result: the note, the section bounds, or the defect with its candidates in order.
-- A separate test covers fenced code, which no case in the tree exercises. It uses a note with a link and a heading inside a fenced block, and a real link and a real heading after it, and only the real ones count. The same note has a line beginning `#tag` inside a section, and that section comes back whole.
+- A separate test covers code and structure that no case in the tree exercises. A link and a heading inside a fenced block do not count, and a real link and a real heading after it do. The same holds for a fence opened on a list-item line and for a fence indented inside a list item. A line beginning `#tag` inside a section does not end it. A listed link's description includes a fenced block that belongs to its list item and a second line that continues the item's paragraph without indentation.
+- In the assembled test copy, put ``- [[setup#Running `make test`]] before editing. See also [[troubleshooting]].`` under "Load now" and give the setup note a matching heading. Read the entry point and resolve its first link. The first link is the load item and resolves to that exact section, including its authored heading. The troubleshooting link is prose.
+- A bad `uses` list is an error. Test entry points cover an entry that names no directory, one that leaves the root with `..`, a duplicate, and one entry inside another, such as `modules` beside `modules/lantern/v1`. An entry at a different depth, such as a module grouped one level deeper, is accepted.
 - A source file outside the named scope is refused. Resolving a link for `agents/pilot/v1` as written in `modules/tide/v1/tide-table.md`, which exists in the tree and is not in that entry point's `uses`, is an error and not an answer. So is `agents/implementation/v1.local/bootstrap.md` as a source when the named entry point is `agents/implementation/v1`: the two paths begin the same way, and scope is decided on whole directory names, not on the start of a path.
 
 ### Stage 2: bootstrap and check
