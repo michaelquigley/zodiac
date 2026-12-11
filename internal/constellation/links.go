@@ -10,8 +10,12 @@ type Link struct {
 
 // FindLinks finds the links in authored text in their original order.
 func FindLinks(source, text string) []Link {
+	return linksOutsideCode(source, text, parseMarkdown(text).code)
+}
+
+func linksOutsideCode(source, text string, code []sourceSpan) []Link {
 	var links []Link
-	for _, match := range scanLinks(text, parseMarkdown(text).code) {
+	for _, match := range scanLinks(text, code) {
 		links = append(links, match.link(source, text))
 	}
 	return links

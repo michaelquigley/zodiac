@@ -92,8 +92,8 @@ func TestNewRefusesParentSegmentInRootPath(t *testing.T) {
 	}
 }
 
-func TestReadingCases(t *testing.T) {
-	_, c := assemble(t)
+func readCases(t *testing.T) []readingCase {
+	t.Helper()
 	files, err := fs.Glob(os.DirFS(expectedDir), "*.md")
 	if err != nil {
 		t.Fatal(err)
@@ -101,23 +101,32 @@ func TestReadingCases(t *testing.T) {
 	if len(files) != 15 {
 		t.Fatalf("found %d reading cases, want 15", len(files))
 	}
+	var cases []readingCase
 	for _, name := range files {
-		t.Run(strings.TrimSuffix(name, ".md"), func(t *testing.T) {
-			raw, err := os.ReadFile(filepath.Join(expectedDir, name))
-			if err != nil {
-				t.Fatal(err)
-			}
-			header, _, err := splitFrontmatter(string(raw))
-			if err != nil {
-				t.Fatal(err)
-			}
-			var expected readingCase
-			if err := dd.BindYAML(&expected, []byte(header)); err != nil {
-				t.Fatal(err)
-			}
-			if expected.Bootstrap != "completes" && expected.Bootstrap != "stops" {
-				t.Fatalf("invalid expected bootstrap outcome %q", expected.Bootstrap)
-			}
+		raw, err := os.ReadFile(filepath.Join(expectedDir, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		header, _, err := splitFrontmatter(string(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var expected readingCase
+		if err := dd.BindYAML(&expected, []byte(header)); err != nil {
+			t.Fatal(err)
+		}
+		if expected.Bootstrap != "completes" && expected.Bootstrap != "stops" {
+			t.Fatalf("%s: invalid expected bootstrap outcome %q", name, expected.Bootstrap)
+		}
+		cases = append(cases, expected)
+	}
+	return cases
+}
+
+func TestReadingCases(t *testing.T) {
+	_, c := assemble(t)
+	for _, expected := range readCases(t) {
+		t.Run(expected.Entry, func(t *testing.T) {
 			entry, err := c.ReadEntry(expected.Entry)
 			if err != nil {
 				t.Fatal(err)
@@ -176,20 +185,30 @@ func assertResolution(t *testing.T, c *Constellation, entry string, link Link, w
 	if err != nil {
 		t.Fatalf("[[%s]]: %v", link.Text, err)
 	}
+	assertAnswer(t, c, link, got, want)
+}
+
+// asExpected puts a defect in the shape of an expected file's row.
+func asExpected(defect Defect) expectedLink {
+	row := expectedLink{In: defect.Link.Source, Link: defect.Link.Text, Defect: defect.Kind, Note: defect.Note}
+	for _, candidate := range defect.Candidates {
+		name := candidate.Path
+		if candidate.Line != 0 {
+			name += ":" + strconv.Itoa(candidate.Line)
+		}
+		row.Candidates = append(row.Candidates, name)
+	}
+	return row
+}
+
+func assertAnswer(t *testing.T, c *Constellation, link Link, got Resolution, want expectedLink) {
+	t.Helper()
 	if want.Defect != "" {
 		if got.Note != nil || got.Section != nil || got.Defect == nil {
 			t.Fatalf("[[%s]]: want defect %q, got %+v", link.Text, want.Defect, got)
 		}
-		defect := got.Defect
-		var candidates []string
-		for _, candidate := range defect.Candidates {
-			name := candidate.Path
-			if candidate.Line != 0 {
-				name += ":" + strconv.Itoa(candidate.Line)
-			}
-			candidates = append(candidates, name)
-		}
-		if defect.Link != link || defect.Kind != want.Defect || defect.Note != want.Note || !slices.Equal(candidates, want.Candidates) {
+		defect := asExpected(*got.Defect)
+		if got.Defect.Link != link || defect.Defect != want.Defect || defect.Note != want.Note || !slices.Equal(defect.Candidates, want.Candidates) {
 			t.Fatalf("[[%s]]: defect = %+v, want %q at %q with %v", link.Text, defect, want.Defect, want.Note, want.Candidates)
 		}
 		return

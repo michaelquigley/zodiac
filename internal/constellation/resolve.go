@@ -57,15 +57,57 @@ func (c *Constellation) Resolve(entryDir string, link Link) (Resolution, error) 
 	if err != nil {
 		return Resolution{}, err
 	}
-	return c.resolve(entry, link)
+	return newReading(c, entry).resolve(link)
 }
 
-func (c *Constellation) resolve(entry *EntryPoint, link Link) (Resolution, error) {
+// reading holds the notes one call has read for an entry point, so each is
+// read and parsed once. it is dropped when the call returns.
+type reading struct {
+	*Constellation
+	entry *EntryPoint
+	notes map[string]*parsedNote
+}
+
+type parsedNote struct {
+	Note
+	structure markdownStructure
+}
+
+func newReading(c *Constellation, entry *EntryPoint) *reading {
+	return &reading{Constellation: c, entry: entry, notes: map[string]*parsedNote{}}
+}
+
+func (r *reading) note(name string) (*parsedNote, error) {
+	if note, ok := r.notes[name]; ok {
+		return note, nil
+	}
+	text, err := r.readFile(name)
+	if err != nil {
+		return nil, fmt.Errorf("read note %q: %w", name, err)
+	}
+	note := &parsedNote{Note: Note{Path: name, Text: text}, structure: parseMarkdown(text)}
+	r.notes[name] = note
+	return note, nil
+}
+
+func (r *reading) resolve(link Link) (Resolution, error) {
+	return r.lookUp(link, true)
+}
+
+// place resolves a link without opening the note it lands on, unless the link
+// names a heading that has to be confirmed. a whole note comes back with only
+// its path.
+func (r *reading) place(link Link) (Resolution, error) {
+	return r.lookUp(link, false)
+}
+
+func (r *reading) lookUp(link Link, withText bool) (Resolution, error) {
+	entry := r.entry
 	own := containingModule(entry.Uses, link.Source)
 	if !validPath(link.Source) || (own == "" && !within(path.Dir(entry.Path), link.Source)) {
 		return Resolution{}, fmt.Errorf("source %q is outside the scope of %q", link.Source, entry.Path)
 	}
-	if err := c.requireFile(link.Source); err != nil {
+	if err := r.requireFile(link.Source); err != nil {
 		return Resolution{}, fmt.Errorf("read link source %q: %w", link.Source, err)
 	}
 	if link.Source == entry.Path {
@@ -73,7 +115,7 @@ func (c *Constellation) resolve(entry *EntryPoint, link Link) (Resolution, error
 	}
 
 	ending, heading, hasHeading := strings.Cut(link.Text, "#")
-	matches, err := c.matchingNotes(entry.Uses, own, ending)
+	matches, err := r.matchingNotes(entry.Uses, own, ending)
 	if err != nil {
 		return Resolution{}, err
 	}
@@ -81,13 +123,16 @@ func (c *Constellation) resolve(entry *EntryPoint, link Link) (Resolution, error
 	case 0:
 		return Resolution{Defect: &Defect{Link: link, Kind: Missing}}, nil
 	case 1:
-		text, err := c.readFile(matches[0])
-		if err != nil {
-			return Resolution{}, fmt.Errorf("read note %q: %w", matches[0], err)
+		if !hasHeading && !withText {
+			return Resolution{Note: &Note{Path: matches[0]}}, nil
 		}
-		note := Note{Path: matches[0], Text: text}
+		parsed, err := r.note(matches[0])
+		if err != nil {
+			return Resolution{}, err
+		}
+		note := parsed.Note
 		if hasHeading {
-			return resolveSection(note, link, heading), nil
+			return resolveSection(note, parsed.structure.headings, link, heading), nil
 		}
 		return Resolution{Note: &note}, nil
 	default:
@@ -136,8 +181,7 @@ func (c *Constellation) matchingNotes(uses []string, own, ending string) ([]stri
 	return matches, nil
 }
 
-func resolveSection(note Note, link Link, title string) Resolution {
-	headings := parseMarkdown(note.Text).headings
+func resolveSection(note Note, headings []headingPosition, link Link, title string) Resolution {
 	var candidates []Candidate
 	var start int
 	for i, heading := range headings {

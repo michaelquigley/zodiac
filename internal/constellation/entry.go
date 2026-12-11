@@ -36,7 +36,13 @@ type EntryLink struct {
 
 type entryFrontmatter struct {
 	Conventions string
-	Uses        []string
+	Uses        []string // nil when the file does not declare the field
+}
+
+// entryFile is a bootstrap.md whose frontmatter is read but not yet checked.
+type entryFile struct {
+	text, body string
+	metadata   entryFrontmatter
 }
 
 // ReadEntry reads an entry point by the path to its directory.
@@ -61,7 +67,7 @@ func (c *Constellation) readEntry(dir string) (*EntryPoint, error) {
 	return entry, nil
 }
 
-func (c *Constellation) readEntryFile(name string) (*EntryPoint, error) {
+func (c *Constellation) readFrontmatter(name string) (*entryFile, error) {
 	text, err := c.readFile(name)
 	if err != nil {
 		return nil, err
@@ -70,10 +76,19 @@ func (c *Constellation) readEntryFile(name string) (*EntryPoint, error) {
 	if err != nil {
 		return nil, err
 	}
-	var metadata entryFrontmatter
-	if err := dd.BindYAML(&metadata, []byte(header)); err != nil {
+	file := &entryFile{text: text, body: body}
+	if err := dd.BindYAML(&file.metadata, []byte(header)); err != nil {
 		return nil, fmt.Errorf("read frontmatter: %w", err)
 	}
+	return file, nil
+}
+
+func (c *Constellation) readEntryFile(name string) (*EntryPoint, error) {
+	file, err := c.readFrontmatter(name)
+	if err != nil {
+		return nil, err
+	}
+	metadata := file.metadata
 	uses, err := c.validateUses(metadata.Uses)
 	if err != nil {
 		return nil, err
@@ -86,7 +101,7 @@ func (c *Constellation) readEntryFile(name string) (*EntryPoint, error) {
 	}
 	return &EntryPoint{
 		Path: name, Conventions: metadata.Conventions, Uses: uses,
-		Text: text, Body: body,
+		Text: file.text, Body: file.body,
 	}, nil
 }
 
