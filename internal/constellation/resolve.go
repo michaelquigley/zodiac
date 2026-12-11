@@ -60,6 +60,19 @@ func (c *Constellation) Resolve(entryDir string, link Link) (Resolution, error) 
 	return newReading(c, entry).resolve(link)
 }
 
+// Follow resolves a link as written in the file from, or in the entry point
+// itself when from is empty.
+func (c *Constellation) Follow(entryDir, text, from string) (Resolution, error) {
+	entry, err := c.readEntry(entryDir)
+	if err != nil {
+		return Resolution{}, err
+	}
+	if from == "" {
+		from = entry.Path
+	}
+	return newReading(c, entry).resolve(Link{Source: from, Text: text})
+}
+
 // reading holds the notes one call has read for an entry point, so each is
 // read and parsed once. it is dropped when the call returns.
 type reading struct {

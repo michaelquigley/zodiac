@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -349,6 +350,31 @@ func TestSectionTitlesDistinguishNonBreakingSpace(t *testing.T) {
 		Lands:   source,
 		Section: &expectedSection{From: "## " + spaced},
 	})
+}
+
+func TestFollowTakesTheEntryPointAsTheDefaultSource(t *testing.T) {
+	_, c := assemble(t)
+	const dir = "agents/deckhand/v1"
+	for _, tc := range []struct{ from, source string }{
+		{"", dir + "/bootstrap.md"},
+		{"modules/lantern/v1/trimming.md", "modules/lantern/v1/trimming.md"},
+		{"modules/ferry/v1/crossing.md", "modules/ferry/v1/crossing.md"},
+	} {
+		got, err := c.Follow(dir, "setup", tc.from)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := c.Resolve(dir, Link{Source: tc.source, Text: "setup"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("from %q: follow = %+v, want %+v", tc.from, got, want)
+		}
+	}
+	if got, err := c.Follow("agents/pilot/v1", "tides-today", "modules/tide/v1/tide-table.md"); err == nil {
+		t.Errorf("source outside scope gave %+v, want an error", got)
+	}
 }
 
 func TestResolveRefusesInvalidSources(t *testing.T) {
