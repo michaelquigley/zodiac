@@ -4,7 +4,9 @@
 
 zodiac is an operating foundation for agentic constellations: a set of conventions for how a shared body of guidance is laid out in a tree, and a framework with a small set of tools that understand that layout. A *constellation* is one operator's instance, the shared context that a person and the agents working with them navigate by. A zodiac is a system of constellations, which is where the name comes from.
 
-This is a design document, not a work order. Nothing here is implemented. Where the document says something is settled, Michael Quigley decided it in conversation. Everything an agent proposed and he has not yet weighed is gathered in one section near the end, so that a proposal written down confidently is not later mistaken for a decision.
+The [reading core](../current/overview.md) is built. It gives the command line and the MCP server the same three operations, `bootstrap`, `follow`, and `check`. This document describes the design as a whole, including the parts still ahead.
+
+Where the document says something is settled, Michael Quigley decided it in conversation. Everything an agent proposed and he has not yet weighed is gathered in one section near the end, so that a proposal written down confidently is not later mistaken for a decision.
 
 zodiac succeeds a private tool called lore. It is a new generation with a much narrower job, and lore's older functionality stays where it is until it is migrated elsewhere or retired.
 
@@ -52,7 +54,7 @@ Once zodiac is shipping and established, a tool's own project will probably ship
 
 Two unrelated trees that happen to share a note name are a matter for the steward and its checks, not something resolution has to make impossible. A defect belongs to a link, not to a name. A link is a defect when it lands on no note or on more than one, and a name shared by two modules is wrong only when a link from outside both uses it.
 
-An agent that hits a defect never chooses among candidates and never guesses at a missing note. It tells the operator, and when it has a name and can write, it notes the defect in the constellation's journal. A defect in what the entry point loads stops the bootstrap, because loaded material is posture and an agent cannot tell that posture is missing. Any other defect is reported and the work goes on. The framework resolves every link in an entry point when it assembles a bootstrap, without reading what is only listed, so a defect under "Load when" is reported at the start as a warning. A reader by hand is not asked to do the same.
+An agent that hits a defect never chooses among candidates and never guesses at a missing note. It tells the operator, and when it has a name and can write, it notes the defect in the constellation's journal. A defect in what the entry point loads stops the bootstrap, because loaded material is posture and an agent cannot tell that posture is missing. Any other defect is reported and the work goes on. The framework resolves every link in an entry point when it assembles a bootstrap, so a defect under "Load when" is reported at the start as a warning. A listed note is opened only to confirm a named heading, and its text stays out of the bootstrap. A reader by hand is not asked to do the same.
 
 The resolution rule is written once, in prose, and pinned by a set of cases. Each case is an entry point in a testing constellation, with expected answers: the links met and what each must produce. An agent reading by hand and the framework are two implementations of the one rule, and the expected answers are what both are held to: the framework on all of them, and a reader by hand on the ordinary answers and on failing safe.
 
@@ -60,7 +62,7 @@ The resolution rule is written once, in prose, and pinned by a set of cases. Eac
 
 Each agent definition has an entry point, a `bootstrap.md` in its own directory. As a starting position, that directory holds only `bootstrap.md`: everything the entry point links to lives in a module, and role prose that outgrows the file becomes a module. The operator starts an agent with one sentence, "bootstrap from `agents/design/v2`", and the tooling finds the file. Entry points have versions like anything else, and that sentence is where one gets picked.
 
-That sentence is also the only connection between a constellation and a project repository. An agent doing software work sits in a repository that stays outside zodiac: it names no entry point, does not say where the constellation is, and adds nothing to the agent's scope. Its own `AGENTS.md` reaches the agent through the harness, and zodiac does not model it. Where the constellation sits on a machine is tooling setup: the expectation is that zodiac's tooling server is configured with the root path of the constellation on its host. Paths in a bootstrap prompt, in `uses`, and in links are written from that root, so an agent working in a project repository never needs the host path. A reader with no tooling is started in the root. The practice zodiac grows out of already connects the two this way, and it has been reliable.
+That sentence is also the only connection between a constellation and a project repository. An agent doing software work sits in a repository that stays outside zodiac: it names no entry point, does not say where the constellation is, and adds nothing to the agent's scope. Its own `AGENTS.md` reaches the agent through the harness, and zodiac does not model it. Where the constellation sits on a machine is tooling setup: the expectation is that zodiac's tooling server is configured with the root path of the constellation on its host. Paths in a bootstrap prompt and in `uses` start at that root. A link can give just the ending of a path. An agent working in a project repository never needs the host path. A reader with no tooling is started in the root. The practice zodiac grows out of already connects the two this way, and it has been reliable.
 
 The entry point carries the role's own specifics and five other things.
 
@@ -123,7 +125,9 @@ Standing becomes a relation between a document and a reader, which is what lets 
 
 ### Names and the roster
 
-Every agent that bootstraps from a constellation gets a unique name. Bootstrapping from an entry point is what issues one, whoever starts the agent. An instance that never bootstraps, such as a subagent a harness spawns for a side task, is not issued a name, and an agent can give one a name by bootstrapping it. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
+The reading core issues no names. Naming waits for the roster, and nobody assigns names by hand in the meantime.
+
+Once the roster is in place, every agent that bootstraps from a constellation gets a unique name. Bootstrapping from an entry point is what issues one, whoever starts the agent. An instance that never bootstraps, such as a subagent a harness spawns for a side task, is not issued a name, and an agent can give one a name by bootstrapping it. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
 
 The form is a given name plus two plain nouns: written `thomas-amber-vale`, spoken "Thomas". The first word is the everyday name and the full chord is the unambiguous one. There are no adjectives, because an adjective assigns a trait and a name is meant to supply identity, not a personality. The words come from curated lists kept as data in the tree, and the given name of a persistent being is not handed out again. An ephemeral agent is given its name. A being expected to persist chooses among a few candidates, since the name is the one thing it carries forward.
 
@@ -161,7 +165,9 @@ The software ships with a stock set: modules and a handful of agents, there for 
 
 The resolver and the other shared functionality are built as a framework, so that tools, extensions, and agents all build on one foundation and there is one answer to what a name means. This is an important part of the implementation, not a detail of it.
 
-The core does five things: reads an entry point and its `uses`, resolves a name or a section within that scope, assembles a bootstrap, writes (append, and replace with a fingerprint check), and keeps the roster. It reads the tree directly, with no database. An agent's world is the handful of sub-trees its entry point lists, small enough to walk on every call, which removes the synchronization step and every defect that comes from an index disagreeing with the files. The tooling server keeps no session either: an agent names its entry point on every call, so a restarted server loses nothing. Each answer is scoped to the entry point the call names, and the server does not police which entry point a caller names. Ranked and semantic search are given up in the core and can be built on the framework as an extension when a scope grows large.
+The reading core reads an entry point and its `uses`, resolves a name or a section within that scope, assembles a bootstrap, and checks links for defects. The operator can run a check over the whole constellation from the command line. The server checks one entry point at a time. Writing, names and the roster, the constellation's journal, and the steward each have their own slice ahead.
+
+The framework reads the tree directly, with no database. An agent's world is the handful of sub-trees its entry point lists, small enough to walk on every call, which removes the synchronization step and every defect that comes from an index disagreeing with the files. One server serves one constellation. An agent names its entry point on every call, so the server needs no session and a restart loses nothing. Each answer is scoped to the entry point the call names, and the server does not police which entry point a caller names. Ranked and semantic search are given up in the core and can be built on the framework as an extension when a scope grows large.
 
 Lore's tasks, metrics, plotting, journal commands, and custodian do not carry over.
 
@@ -212,9 +218,9 @@ These came from agents in the design sessions. Michael has not decided them.
 
 ## Scenarios
 
-These are exercises for the next round. They are run in this repository, against the stock set in `reference/` and the testing constellation in `tests/`. Trials against a private constellation happen elsewhere, and only the findings come back.
+These exercises use the stock set in `reference/` and the testing constellation in `tests/`. Trials against a private constellation happen elsewhere, and only the findings come back.
 
-The first thing built, before any software, is the conventions module holding the resolution rule in prose, and a set of cases with expected answers. The cases are entry points in one tree of invented fixtures, `tests/constellation/`, so every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `tests/expected/` and are never handed to a reader. The conventions module is stock and is not kept in the fixture tree: a run assembles the fixtures and the stock set into one directory, so the cases always run against the rule that ships.
+The conventions module gives the resolution rule in prose. A set of cases pins it with expected answers. The cases are entry points in one tree of invented fixtures, `tests/constellation/`, so every case has modules outside its `uses` that it must ignore. The answers sit beside the tree in `tests/expected/` and are never handed to a reader. The conventions module is stock and is not kept in the fixture tree: a run assembles the fixtures and the stock set into one directory, so the cases always run against the rule that ships.
 
 1. **A minimal design-agent entry point.** Build one from a written role description. See whether an agent can act responsibly on what is loaded, and whether it reaches for the listed material at the right moments.
 2. **Substitute a review provider.** Split a role's prose from terminus's guidance, then answer `[[code-review]]` with a different module. Note what had to be rewritten.
@@ -224,12 +230,16 @@ The first thing built, before any software, is the conventions module holding th
 6. **Concurrent writes.** Two agents append to one journal day; two agents replace the same note.
 7. **A steward plan.** The steward finds two modules in one scope that disagree, proposes a plan, waits, and executes after permission.
 
-The starting order follows from that first build. Scenario 5 runs against those cases, whose expected answers stand in for a framework that does not exist yet. A first stock agent and the modules it uses come next, for scenario 1. Scenarios 2, 3, and 4 are run as changes to that agent's scope, and the variations they need are test material. Scenario 6 waits for tooling, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
+In scenario 5 the reader and the software are judged against the same expected answers. The framework, the command line, and the server all run against the assembled cases. Scenario 4's comparison of records waits for names and a journal. Scenario 6 waits for writing, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
 
 Scenarios 1 and 5 are judged with cold readers: fresh agents given an assembled copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
 
 ## Deferred (and why)
 
+- **Plain text search inside scope.** An agent whose only access is through the server can follow a link it knows, but cannot find a passage by its words. Plain search is probably next. Ranked and semantic search could come later as extensions.
+- **A server pinned to one entry point.** If an agent has to be held to one scope, for example in a container where the server is its only access to the tree, whoever starts `zodiac serve` could give it an entry point and have it refuse calls naming another. Setting the pin at launch would let it survive a restart.
+- **Caching across calls.** Reconsider it if walking an ordinary scope proves slow. For now, each call sees the tree as it stands.
+- **Checking coherence.** The reading core can establish where a link lands. Whether two notes give conflicting guidance is a judgment for the steward.
 - **Registries, dependency solving, release automation.** Versions as directories are enough to start, and no need beyond that has shown itself.
 - **Any merge or overlay engine.** Ruled out in favor of copies.
 - **Generated bootstrap summaries.** Authoritative context comes from authored sources.
