@@ -1,12 +1,16 @@
 // zodiac reads a constellation: it bootstraps an entry point, follows a link,
-// and checks entry points for defects.
+// and checks entry points for defects, on the command line and as an MCP
+// server over stdio.
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/michaelquigley/df/dl"
 	"github.com/michaelquigley/push/build"
@@ -24,20 +28,23 @@ const (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	os.Exit(run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
-func run(args []string, stdout, stderr io.Writer) int {
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	configureLogging(stderr, false)
 	opts := &options{}
 	root := newRootCommand(opts, stderr)
 	root.SetArgs(args)
+	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 
 	// cobra's error return carries only faults. a command that printed an
 	// answer returns nil and leaves the answer's status in opts.
-	if err := root.Execute(); err != nil {
+	if err := root.ExecuteContext(ctx); err != nil {
 		fmt.Fprintf(stderr, "zodiac: %v\n", err)
 		return exitFailure
 	}
@@ -69,6 +76,7 @@ func newRootCommand(opts *options, stderr io.Writer) *cobra.Command {
 	root.AddCommand(newBootstrapCommand(opts))
 	root.AddCommand(newFollowCommand(opts))
 	root.AddCommand(newCheckCommand(opts))
+	root.AddCommand(newServeCommand(opts))
 	root.AddCommand(build.NewVersionCmd("zodiac"))
 	return root
 }
@@ -79,6 +87,10 @@ func (o *options) open() (*constellation.Constellation, error) {
 	if err != nil {
 		return nil, err
 	}
+	return openRoot(root)
+}
+
+func openRoot(root config.Root) (*constellation.Constellation, error) {
 	dl.Debugf("constellation root '%s' from %s", root.Path, root.Source)
 	c, err := constellation.New(root.Path)
 	if err != nil {

@@ -6,7 +6,7 @@ zodiac is an operating foundation for agentic constellations: conventions for la
 
 The working conventions live in the grimoire. Start there at `AGENTS.md`, then read the design-agent guidance in `agents/agent-roles` and the design-build pipeline in `agents/design-build-pipeline`.
 
-The project is at the design stage. The design is `docs/future/zodiac.md`, and nothing in it is implemented. Forward-looking work lives in `docs/future/`; `docs/current/` will describe behavior once there is some.
+The design is `docs/future/zodiac.md`. Its first slice, the reading core, is built and described in `docs/current/overview.md`; the rest of the design is not implemented. Forward-looking work lives in `docs/future/`, and `docs/current/` describes what is built.
 
 ## The design document
 

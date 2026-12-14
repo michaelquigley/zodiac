@@ -5,181 +5,18 @@ import (
 	"io"
 	"strings"
 
-	"github.com/michaelquigley/df/dd"
+	"github.com/michaelquigley/zodiac/internal/answer"
 	"github.com/michaelquigley/zodiac/internal/constellation"
 )
 
-// the JSON shapes carry the framework's answers unchanged: every path is from
-// the root, every text is the author's bytes, and candidates keep their order.
-
-type noteJSON struct {
-	Path string `dd:"path"`
-	Text string `dd:"text"`
-}
-
-type headingJSON struct {
-	Text string `dd:"text"`
-	Line int    `dd:"line"`
-}
-
-type sectionJSON struct {
-	From  headingJSON  `dd:"from"`
-	Until *headingJSON `dd:"until"` // absent when the section runs to the end of the note
-}
-
-type candidateJSON struct {
-	Path string `dd:"path"`
-	Line int    `dd:"line,+omitempty"` // present for a repeated heading
-}
-
-type defectJSON struct {
-	In         string          `dd:"in"`
-	Link       string          `dd:"link"`
-	Defect     string          `dd:"defect"`
-	Note       string          `dd:"note,+omitempty"` // the note found when its heading did not resolve
-	Candidates []candidateJSON `dd:"candidates,+omitempty"`
-}
-
-type loadedJSON struct {
-	Link    string       `dd:"link"`
-	Path    string       `dd:"path"`
-	Section *sectionJSON `dd:"section"`
-	Text    string       `dd:"text"`
-}
-
-type listedJSON struct {
-	Link        string       `dd:"link"`
-	Description string       `dd:"description"`
-	Path        string       `dd:"path,+omitempty"`
-	Section     *sectionJSON `dd:"section"`
-	Defect      *defectJSON  `dd:"defect"`
-}
-
-// bootstrapJSON leaves out the guidance when the bootstrap stops.
-type bootstrapJSON struct {
-	Entry       string        `dd:"entry"`
-	Completes   bool          `dd:"completes"`
-	Conventions *noteJSON     `dd:"conventions"`
-	EntryPoint  *noteJSON     `dd:"entry_point"`
-	LoadNow     *[]loadedJSON `dd:"load_now"`
-	LoadWhen    *[]listedJSON `dd:"load_when"`
-	Defects     []defectJSON  `dd:"defects"`
-	Warnings    []defectJSON  `dd:"warnings"`
-}
-
-type followJSON struct {
-	Entry   string       `dd:"entry"`
-	Link    string       `dd:"link"`
-	Path    string       `dd:"path,+omitempty"`
-	Section *sectionJSON `dd:"section"`
-	Text    *string      `dd:"text"`
-	Defect  *defectJSON  `dd:"defect"`
-}
-
-type entryCheckJSON struct {
-	Path    string       `dd:"path"`
-	Defects []defectJSON `dd:"defects"`
-	Error   string       `dd:"error,+omitempty"` // the check of this entry point is incomplete
-}
-
-type checkJSON struct {
-	Entries []entryCheckJSON `dd:"entries"`
-}
-
+// writeJSON prints an answer as JSON on one line.
 func writeJSON(out io.Writer, v any) error {
-	raw, err := dd.UnbindJSON(v)
+	raw, err := answer.JSON(v)
 	if err != nil {
 		return err
 	}
 	_, err = fmt.Fprintf(out, "%s\n", raw)
 	return err
-}
-
-func sectionOutput(s *constellation.Section) *sectionJSON {
-	if s == nil {
-		return nil
-	}
-	out := &sectionJSON{From: headingJSON{Text: s.From.Text, Line: s.From.Line}}
-	if s.Until != nil {
-		out.Until = &headingJSON{Text: s.Until.Text, Line: s.Until.Line}
-	}
-	return out
-}
-
-func defectOutput(d constellation.Defect) defectJSON {
-	out := defectJSON{In: d.Link.Source, Link: d.Link.Text, Defect: string(d.Kind), Note: d.Note}
-	for _, candidate := range d.Candidates {
-		out.Candidates = append(out.Candidates, candidateJSON{Path: candidate.Path, Line: candidate.Line})
-	}
-	return out
-}
-
-func defectsOutput(defects []constellation.Defect) []defectJSON {
-	out := []defectJSON{}
-	for _, d := range defects {
-		out = append(out, defectOutput(d))
-	}
-	return out
-}
-
-func bootstrapOutput(entry string, b *constellation.Bootstrap) bootstrapJSON {
-	out := bootstrapJSON{
-		Entry:     entry,
-		Completes: len(b.Defects) == 0,
-		Defects:   defectsOutput(b.Defects),
-		Warnings:  defectsOutput(b.Warnings),
-	}
-	if !out.Completes {
-		return out
-	}
-	out.Conventions = &noteJSON{Path: b.Conventions.Path, Text: b.Conventions.Text}
-	out.EntryPoint = &noteJSON{Path: b.Entry.Path, Text: b.Entry.Text}
-	loadNow := []loadedJSON{}
-	for _, loaded := range b.LoadNow {
-		loadNow = append(loadNow, loadedJSON{
-			Link: loaded.Link.Text, Path: loaded.Note.Path,
-			Section: sectionOutput(loaded.Section), Text: loaded.Note.Text,
-		})
-	}
-	loadWhen := []listedJSON{}
-	for _, listed := range b.LoadWhen {
-		item := listedJSON{
-			Link: listed.Link.Text, Description: listed.Description,
-			Path: listed.Path, Section: sectionOutput(listed.Section),
-		}
-		if listed.Defect != nil {
-			defect := defectOutput(*listed.Defect)
-			item.Defect = &defect
-		}
-		loadWhen = append(loadWhen, item)
-	}
-	out.LoadNow, out.LoadWhen = &loadNow, &loadWhen
-	return out
-}
-
-func followOutput(entry, link string, res constellation.Resolution) followJSON {
-	out := followJSON{Entry: entry, Link: link}
-	if res.Defect != nil {
-		defect := defectOutput(*res.Defect)
-		out.Defect = &defect
-		return out
-	}
-	out.Path = res.Note.Path
-	out.Section = sectionOutput(res.Section)
-	out.Text = &res.Note.Text
-	return out
-}
-
-func checkOutput(checks []constellation.EntryCheck) checkJSON {
-	out := checkJSON{Entries: []entryCheckJSON{}}
-	for _, check := range checks {
-		entry := entryCheckJSON{Path: check.Path, Defects: defectsOutput(check.Defects)}
-		if check.Err != nil {
-			entry.Error = check.Err.Error()
-		}
-		out.Entries = append(out.Entries, entry)
-	}
-	return out
 }
 
 // for a person

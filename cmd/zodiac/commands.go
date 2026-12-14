@@ -1,9 +1,15 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"io"
 
+	"github.com/michaelquigley/zodiac/internal/answer"
+	"github.com/michaelquigley/zodiac/internal/config"
 	"github.com/michaelquigley/zodiac/internal/constellation"
+	"github.com/michaelquigley/zodiac/internal/mcpserver"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/cobra"
 )
 
@@ -27,7 +33,7 @@ func newBootstrapCommand(opts *options) *cobra.Command {
 				return err
 			}
 			if asJSON {
-				err = writeJSON(cmd.OutOrStdout(), bootstrapOutput(args[0], b))
+				err = writeJSON(cmd.OutOrStdout(), answer.FromBootstrap(args[0], b))
 			} else {
 				err = printAnswer(cmd.OutOrStdout(), func(out io.Writer) { printBootstrap(out, args[0], b) })
 			}
@@ -66,7 +72,7 @@ func newFollowCommand(opts *options) *cobra.Command {
 				return err
 			}
 			if asJSON {
-				err = writeJSON(cmd.OutOrStdout(), followOutput(args[0], args[1], res))
+				err = writeJSON(cmd.OutOrStdout(), answer.FromFollow(args[0], args[1], res))
 			} else {
 				err = printAnswer(cmd.OutOrStdout(), func(out io.Writer) { printFollow(out, res) })
 			}
@@ -112,7 +118,7 @@ func newCheckCommand(opts *options) *cobra.Command {
 				}
 			}
 			if asJSON {
-				err = writeJSON(cmd.OutOrStdout(), checkOutput(checks))
+				err = writeJSON(cmd.OutOrStdout(), answer.FromCheck(checks))
 			} else {
 				err = printAnswer(cmd.OutOrStdout(), func(out io.Writer) { printCheck(out, checks) })
 			}
@@ -126,6 +132,49 @@ func newCheckCommand(opts *options) *cobra.Command {
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
 	return cmd
 }
+
+func newServeCommand(opts *options) *cobra.Command {
+	return &cobra.Command{
+		Use:   "serve",
+		Short: "run the MCP server over stdio",
+		Long: "Serve bootstrap, follow, and check as MCP tools on stdin and stdout. The root\n" +
+			"is found as for every other command, once, when the server starts. Each tool\n" +
+			"call names its entry point and reads the tree afresh; the server keeps nothing\n" +
+			"between calls. stdout carries only the protocol, and logging goes to stderr.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			// a root that cannot be opened stops the server before it answers
+			// anything. each call then opens the root again for itself.
+			root, err := config.FindRoot(opts.root)
+			if err != nil {
+				return err
+			}
+			c, err := openRoot(root)
+			if err != nil {
+				return err
+			}
+			c.Close()
+
+			server, err := mcpserver.New(func() (*constellation.Constellation, error) { return openRoot(root) })
+			if err != nil {
+				return err
+			}
+			transport := &mcp.IOTransport{
+				Reader: io.NopCloser(cmd.InOrStdin()),
+				Writer: nopWriteCloser{cmd.OutOrStdout()},
+			}
+			if err := server.Run(cmd.Context(), transport); err != nil && !errors.Is(err, context.Canceled) {
+				return err
+			}
+			return nil
+		},
+	}
+}
+
+// nopWriteCloser leaves stdout open when the session ends.
+type nopWriteCloser struct{ io.Writer }
+
+func (nopWriteCloser) Close() error { return nil }
 
 // checkStatus is 2 when any entry point could not be checked completely, even
 // with defects found, then 1 for a defect, then 0.

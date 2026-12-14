@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -96,7 +97,7 @@ func readCases(t *testing.T) []readingCase {
 func zodiac(t *testing.T, args ...string) (stdout, stderr string, status int) {
 	t.Helper()
 	var out, errOut bytes.Buffer
-	status = run(args, &out, &errOut)
+	status = run(context.Background(), args, strings.NewReader(""), &out, &errOut)
 	return out.String(), errOut.String(), status
 }
 
@@ -567,7 +568,7 @@ func TestHumanOutputWriteFailureIsAFault(t *testing.T) {
 				t.Fatalf("written answer exits %d, want %d", status, tc.answer)
 			}
 			var errOut bytes.Buffer
-			status := run(args, &failingWriter{room: 8}, &errOut)
+			status := run(context.Background(), args, strings.NewReader(""), &failingWriter{room: 8}, &errOut)
 			if status != exitFailure || errOut.String() != "zodiac: "+errWrite.Error()+"\n" {
 				t.Errorf("status = %d, stderr = %q, want %d and the write error", status, errOut.String(), exitFailure)
 			}
