@@ -88,13 +88,22 @@ func readCases(t *testing.T) []readingCase {
 	return cases
 }
 
+type zeroRandom struct{}
+
+func (zeroRandom) Read(p []byte) (int, error) {
+	clear(p)
+	return len(p), nil
+}
+
 // dial starts one server on root and connects a client to it. the session
 // stays open for the whole test, so every call in a test reaches the same
 // running server.
 func dial(t *testing.T, root string) *mcp.ClientSession {
 	t.Helper()
 	ctx := context.Background()
-	server, err := New(func() (*constellation.Constellation, error) { return constellation.New(root) })
+	server, err := New(func() (*constellation.Constellation, error) {
+		return constellation.New(root, zeroRandom{})
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -203,6 +212,8 @@ func TestToolsAreTheThreeVerbsAndEachNeedsAnEntryPoint(t *testing.T) {
 		}
 		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
 			t.Errorf("%s is not marked read-only", tool.Name)
+		} else if tool.Annotations.IdempotentHint != (tool.Name != "bootstrap") {
+			t.Errorf("%s has idempotent hint %t", tool.Name, tool.Annotations.IdempotentHint)
 		}
 	}
 	slices.Sort(names)
@@ -225,7 +236,7 @@ func mustMarshal(t *testing.T, v any) string {
 // expected file names.
 func TestToolsGiveTheFrameworksAnswers(t *testing.T) {
 	root := assemble(t)
-	c, err := constellation.New(root)
+	c, err := constellation.New(root, zeroRandom{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +247,7 @@ func TestToolsGiveTheFrameworksAnswers(t *testing.T) {
 		t.Run(expected.Entry, func(t *testing.T) {
 			args := map[string]any{"entry": expected.Entry}
 			got := answerText(t, "bootstrap", args, call(t, session, "bootstrap", args))
-			b, err := c.Bootstrap(expected.Entry)
+			b, err := c.Bootstrap(expected.Entry, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -373,6 +384,7 @@ func TestFaultsAreErrorResults(t *testing.T) {
 		{"bootstrap", map[string]any{}, "entry"},
 		{"bootstrap", map[string]any{"entry": "agents/design/v1", "root": "/"}, "root"},
 		{"bootstrap", map[string]any{"entry": 1}, "entry"},
+		{"bootstrap", map[string]any{"entry": "agents/design/v1", "named": "true"}, "named"},
 		{"follow", map[string]any{"entry": "agents/pilot/v1", "link": "tides-today", "from": "modules/tide/v1/tide-table.md"}, "outside the scope"},
 		{"follow", map[string]any{"entry": "agents/design/v1"}, "link"},
 		{"follow", map[string]any{"link": "conduct"}, "entry"},

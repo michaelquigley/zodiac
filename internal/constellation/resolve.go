@@ -117,7 +117,7 @@ func (r *reading) place(link Link) (Resolution, error) {
 func (r *reading) lookUp(link Link, withText bool) (Resolution, error) {
 	entry := r.entry
 	own := containingModule(entry.Uses, link.Source)
-	if !validPath(link.Source) || (own == "" && !within(path.Dir(entry.Path), link.Source)) {
+	if !validPath(link.Source) || (own == "" && !within(path.Dir(entry.Path), link.Source)) || r.isNameList(link.Source) {
 		return Resolution{}, fmt.Errorf("source %q is outside the scope of %q", link.Source, entry.Path)
 	}
 	if err := r.requireFile(link.Source); err != nil {

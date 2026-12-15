@@ -104,6 +104,9 @@ func printBootstrap(out io.Writer, entry string, b *constellation.Bootstrap) {
 		return
 	}
 
+	if b.Name != "" {
+		fmt.Fprintf(out, "name: %s\n\n", b.Name)
+	}
 	fmt.Fprintf(out, "==> conventions: %s\n\n", b.Conventions.Path)
 	printText(out, b.Conventions.Text)
 	fmt.Fprintf(out, "\n==> entry point: %s\n\n", b.Entry.Path)

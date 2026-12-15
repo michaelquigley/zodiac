@@ -49,7 +49,7 @@ func assemble(t *testing.T) (string, *Constellation) {
 			t.Fatal(err)
 		}
 	}
-	c, err := New(root)
+	c, err := New(root, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestNewRefusesSymlinksInRootPath(t *testing.T) {
 		{"parent", filepath.Join(alias, "agents")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c, err := New(tc.path)
+			c, err := New(tc.path, nil)
 			if c != nil {
 				_ = c.Close()
 			}
@@ -84,7 +84,7 @@ func TestNewRefusesParentSegmentInRootPath(t *testing.T) {
 	root, _ := assemble(t)
 	separator := string(os.PathSeparator)
 	name := filepath.Join(root, "agents") + separator + ".." + separator + "modules"
-	c, err := New(name)
+	c, err := New(name, nil)
 	if c != nil {
 		_ = c.Close()
 	}

@@ -96,6 +96,9 @@ func (c *Constellation) readEntryFile(name string) (*EntryPoint, error) {
 	if !validPath(metadata.Conventions) || containingModule(uses, metadata.Conventions) == "" {
 		return nil, fmt.Errorf("conventions path %q must name a file inside a used module", metadata.Conventions)
 	}
+	if c.isNameList(metadata.Conventions) {
+		return nil, fmt.Errorf("conventions %q is a name list", metadata.Conventions)
+	}
 	if err := c.requireFile(metadata.Conventions); err != nil {
 		return nil, fmt.Errorf("conventions %q: %w", metadata.Conventions, err)
 	}

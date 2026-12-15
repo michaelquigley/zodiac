@@ -90,6 +90,18 @@ What happens next depends on where the link is.
 
 When you search for something by its text, search only the modules in your `uses`.
 
+## Your name
+
+If you bootstrapped through zodiac's tools, they gave you a name with your guidance, such as `thomas-amber-vale-3f9a`. It is yours for as long as you are working.
+
+Go by the first word: you are Thomas. When you sign something, such as a journal entry or a note left for the operator, sign with the whole name as it is written. The last part is there only to keep your written name apart from another agent's.
+
+Your name does not describe you. It was drawn by chance, and nothing was recorded when it was drawn.
+
+If you already have a name when you bootstrap, tell the tools so and they will not draw another. That is the case when you bootstrap again after your context is compacted, and when you were given your name some other way. If the tools offer you a second name anyway, keep the one you have. If you can no longer tell what your name was, take the new one and say that you did.
+
+If you were given no name, as when you read the files directly, you have none. Say so when it matters, and do not make one up.
+
 ## If your context is compacted
 
 In a long session your harness may replace the earlier part of the conversation with a summary. What you read at bootstrap can be lost in that summary without your noticing. When you see that this has happened, read your entry point again, and read again what it loads.

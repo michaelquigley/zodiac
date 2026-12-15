@@ -29,7 +29,7 @@ Each entry point is a case. Its name is a role in the invented harbor and says n
 
 Several notes under `constellation/modules/` contain links that are missing or ambiguous. They are the cases. Do not repair them.
 
-`conversations/` holds trials of the stock agents. Each is a short scripted conversation with what to look for at each message. They are judged from the reader's session record and by reading its replies, not against exact answers.
+`conversations/` holds trials of the stock agents. Each is a short scripted conversation with what to look for at each message. They are judged from the reader's session record and by reading its replies, not against exact answers. The [server-only setup](conversations/through-the-server.md) gives the reader zodiac's server in place of file tools. The [naming trials](conversations/names.md) use both kinds of reader.
 
 Two fixtures exist for those trials and are not cases: `modules/sounding/v1`, an invented review provider, and `agents/implementation/v1.local`, a copy of the stock implementation agent that uses it.
 

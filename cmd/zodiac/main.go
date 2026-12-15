@@ -30,12 +30,12 @@ const (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	os.Exit(run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+	os.Exit(run(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr, nil))
 }
 
-func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer, random io.Reader) int {
 	configureLogging(stderr, false)
-	opts := &options{}
+	opts := &options{random: random}
 	root := newRootCommand(opts, stderr)
 	root.SetArgs(args)
 	root.SetIn(stdin)
@@ -55,6 +55,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 type options struct {
 	root    string
 	verbose bool
+	random  io.Reader
 	status  int // the exit status of a printed answer
 }
 
@@ -87,12 +88,12 @@ func (o *options) open() (*constellation.Constellation, error) {
 	if err != nil {
 		return nil, err
 	}
-	return openRoot(root)
+	return o.openRoot(root)
 }
 
-func openRoot(root config.Root) (*constellation.Constellation, error) {
+func (o *options) openRoot(root config.Root) (*constellation.Constellation, error) {
 	dl.Debugf("constellation root '%s' from %s", root.Path, root.Source)
-	c, err := constellation.New(root.Path)
+	c, err := constellation.New(root.Path, o.random)
 	if err != nil {
 		return nil, fmt.Errorf("%w (root from %s)", err, root.Source)
 	}

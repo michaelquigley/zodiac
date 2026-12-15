@@ -54,8 +54,8 @@ func (c *Constellation) CheckAll() ([]EntryCheck, error) {
 	return checks, nil
 }
 
-// scopeDefects checks the entry point's links, reads its conventions file, then
-// checks each note's links as it is read.
+// scopeDefects checks the entry point's links, reads its conventions file and
+// the name lists, then checks each note's links as it is read.
 // at the first fault it stops and returns the defects confirmed so far.
 func (c *Constellation) scopeDefects(dir string) ([]Defect, error) {
 	entry, err := c.ReadEntry(dir)
@@ -87,6 +87,9 @@ func (c *Constellation) scopeDefects(dir string) ([]Defect, error) {
 	// bootstrap reads the conventions file, which need not be a note the
 	// module walk reaches.
 	if _, err := r.note(entry.Conventions); err != nil {
+		return defects, err
+	}
+	if _, err := c.nameLists(); err != nil {
 		return defects, err
 	}
 	for _, module := range entry.Uses {

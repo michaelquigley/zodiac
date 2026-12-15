@@ -2,7 +2,9 @@
 package constellation
 
 import (
+	"crypto/rand"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -12,11 +14,13 @@ import (
 
 // Constellation is a read-only handle to the configured root directory.
 type Constellation struct {
-	root *os.Root
+	root   *os.Root
+	random io.Reader
 }
 
 // New opens the configured constellation root for the caller to close.
-func New(root string) (*Constellation, error) {
+// a nil random source uses the system's cryptographic random source.
+func New(root string, random io.Reader) (*Constellation, error) {
 	if err := checkRootPath(root); err != nil {
 		return nil, fmt.Errorf("open constellation root: %w", err)
 	}
@@ -24,7 +28,10 @@ func New(root string) (*Constellation, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open constellation root: %w", err)
 	}
-	return &Constellation{root: dir}, nil
+	if random == nil {
+		random = rand.Reader
+	}
+	return &Constellation{root: dir, random: random}, nil
 }
 
 func checkRootPath(root string) error {

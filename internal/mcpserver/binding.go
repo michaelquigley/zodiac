@@ -37,6 +37,7 @@ func objectSchema(properties map[string]*schema, required ...string) *schema {
 type tool[In, Out any] struct {
 	name        string
 	description string
+	idempotent  bool
 	input       *schema
 	run         func(context.Context, In) (Out, error)
 }
@@ -55,7 +56,7 @@ func register[In, Out any](server *mcp.Server, t tool[In, Out]) error {
 		Annotations: &mcp.ToolAnnotations{
 			ReadOnlyHint:    true,
 			DestructiveHint: ptr(false),
-			IdempotentHint:  true,
+			IdempotentHint:  t.idempotent,
 			OpenWorldHint:   ptr(false),
 		},
 	}, newToolHandler(t.run, input))

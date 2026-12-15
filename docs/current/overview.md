@@ -2,7 +2,7 @@
 
 zodiac reads a constellation. What is built is the reading core: one binary, `zodiac`, with three verbs, `bootstrap`, `follow`, and `check`, offered on the command line and as tools on an MCP server over stdio. Both interfaces call the same framework in `internal/constellation` and return the same JSON.
 
-The reading core is read-only. Writing, names and the roster, the constellation’s journal, the steward, and search are described in the [design](../future/zodiac.md) as future work.
+zodiac is read-only. A completed bootstrap draws a name for a new agent. The [design](../future/zodiac.md) describes writing, the constellation’s journal, the steward, and search.
 
 The [stock zodiac note](../../reference/modules/zodiac/v1/zodiac.md) gives the rule for reading a constellation. This guide describes how the software applies it.
 
@@ -46,27 +46,37 @@ A "Load when" link is resolved without returning its note. The note is opened on
 
 A defect under "Load now" stops the bootstrap. The answer then names every such defect and returns no guidance. Any other defect in the entry point, under "Load when" or in its prose, is returned as a warning and the bootstrap completes. Links inside the loaded notes are not followed.
 
+### Names
+
+A completed bootstrap draws a name such as `thomas-amber-vale-3f9a`. The first word is a given name, followed by two distinct nouns and four lowercase hex digits. The draw uses the operating system's random source, so a collision is possible. Use the given name in conversation and the full written name when signing. zodiac records nothing when it draws a name.
+
+If the agent already has a name, pass `--named` on the command line or `"named": true` to the server. The agent keeps its existing name, even if it bootstraps without the flag and receives another. An agent that loses its name in compaction can take the new one and say so. A persistent agent is named by hand. A reader working from files alone receives no name.
+
+The default lists are embedded in the binary. To replace either one for a constellation, put `names/given.txt` or `names/nouns.txt` at the root. Each file replaces only the corresponding list. Put one word on a line, using three to sixteen lowercase ASCII letters. Surrounding whitespace is ignored. Only distinct usable words count. A given-name list needs at least one, and a noun list needs at least two. These files supply naming data across the constellation and cannot serve as a conventions note or a link source.
+
+An unreadable or unusable override is a fault and a first bootstrap returns no guidance. A stopped bootstrap returns its defects without drawing a name. A bootstrap for an already named agent skips the lists, even if an override is faulty.
+
 ### follow
 
 `follow` returns the note or section a link lands on in the named entry point's scope, or the link's defect. The source defaults to the entry point's `bootstrap.md`, on the command line and on the server alike. To follow a link inside a returned note, pass that note’s `path` as `--from` on the command line or `from` on the server. The source must be in the entry point’s own directory or a module in its `uses`. A source outside that scope is a fault.
 
 ### check
 
-`check` resolves every link in an entry point and in every note of every module it uses, including notes no bootstrap would load, and reports each defect under the entry point it was found for. It also reads the conventions note. A check that meets a read fault stops there, keeps the defects it had already confirmed, and reports the fault as that entry point's `error`.
+`check` resolves every link in an entry point and in every note of every module it uses, including notes no bootstrap would load, and reports each defect under the entry point it was found for. It also reads the conventions note and validates the name lists without drawing a name. A check that meets a read fault stops there, keeps the defects it had already confirmed, and reports the fault as that entry point's `error`.
 
 Only the command line can check the whole root. `zodiac check` with no entry point named looks at every `bootstrap.md` under the root, in path order. A file is passed over only when its frontmatter reads cleanly and has no `uses` key. Any other file is checked, and one that cannot be read as an entry point, such as a file with no frontmatter, an empty `uses` list, or a symbolic link in its place, is reported as an error under its path. The sweep carries on either way.
 
 ## The command line
 
 ```sh
-zodiac bootstrap <entry> [--json]
+zodiac bootstrap <entry> [--named] [--json]
 zodiac follow <entry> <link> [--from <file>] [--json]
 zodiac check [<entry>...] [--json]
 zodiac serve
 zodiac version
 ```
 
-`--root` and `--verbose` are accepted by every command. `bootstrap`, `follow`, and `check` print for a person by default and print the JSON answer with `--json`. `serve` has no `--json`: its stdout carries only the protocol.
+`--root` and `--verbose` are accepted by every command. `bootstrap`, `follow`, and `check` print for a person by default and print the JSON answer with `--json`. `bootstrap` prints a drawn name first in human-readable output. `serve` has no `--json`. Its stdout carries only the protocol.
 
 | Exit | `bootstrap` | `follow` | `check` |
 | --- | --- | --- | --- |
@@ -74,7 +84,7 @@ zodiac version
 | 1 | a "Load now" defect stopped it | the link is a defect | a completed check found a defect |
 | 2 | fault | fault | fault, or any entry point could not be checked completely |
 
-A fault is printed on stderr as `zodiac: <message>`: no root, an entry point that cannot be read, a bad `uses` list, a `conventions` path that names no file in the entry point's modules, a source outside scope, or an answer that could not be written. The one exception is `check`, which prints an incomplete check as part of its answer under the entry point it belongs to and does not repeat it on stderr.
+A fault is printed on stderr as `zodiac: <message>`: no root, an entry point that cannot be read, a bad `uses` list, a `conventions` path that names no file in the entry point's modules, an unusable name list, a source outside scope, or an answer that could not be written. The one exception is `check`, which prints an incomplete check as part of its answer under the entry point it belongs to and does not repeat it on stderr.
 
 ## The server
 
@@ -111,11 +121,11 @@ Keep stdin open until the client receives the answers it is waiting for. Closing
 
 | Tool | Arguments | Answer |
 | --- | --- | --- |
-| `bootstrap` | `entry` | the bootstrap |
+| `bootstrap` | `entry` and `named` (optional boolean) | the bootstrap |
 | `follow` | `entry`, `link`, and `from` (optional) | the note or section, or the defect |
 | `check` | `entry` | one group, for that entry point |
 
-`entry` is required on every call, `check` included. Arguments the schema does not name are refused. All three tools are marked read-only.
+`entry` is required on every call, `check` included. Arguments the schema does not name are refused. All three tools are marked read-only. `bootstrap` can draw a fresh name on each call, so it is marked non-idempotent.
 
 An answer's text content is the JSON the command line prints with `--json`, without the trailing newline, and its structured content is the same object. A defect, a stopped bootstrap, and an incomplete check are answers. A fault is an error result (`isError`) whose text is the message the command line prints after `zodiac: `.
 
@@ -140,7 +150,7 @@ A defect carries the file the link is written in (`in`), the link, and the kind,
 
 A section is described by the heading it starts at and the heading it stops before, each with its authored text and line. `until` is left out when the section runs to the end of the note.
 
-**bootstrap.** `entry`, `completes`, `defects` (every "Load now" defect), and `warnings` (every other defect in the entry point). When it completes, it also carries `conventions` and `entry_point`, each a `path` and `text`; `load_now`, each with its `link`, `path`, `text`, and a `section` when the link names one; and `load_when`, each with its `link`, its authored `description`, and either the `path` (with any `section`) it lands on or its `defect`. When it stops, those four keys are absent.
+**bootstrap.** `entry`, `completes`, `defects` (every "Load now" defect), and `warnings` (every other defect in the entry point). When it completes, it also carries `conventions` and `entry_point`, each a `path` and `text`; `load_now`, each with its `link`, `path`, `text`, and a `section` when the link names one; and `load_when`, each with its `link`, its authored `description`, and either the `path` (with any `section`) it lands on or its `defect`. When it stops, those four keys are absent. `name` is present only when the bootstrap completed and drew a name.
 
 **follow.** `entry`, `link`, and either `path`, `text`, and any `section`, or `defect`:
 

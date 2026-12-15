@@ -6,7 +6,7 @@ zodiac is an operating foundation for agentic constellations: conventions for la
 
 The working conventions live in the grimoire. Start there at `AGENTS.md`, then read the design-agent guidance in `agents/agent-roles` and the design-build pipeline in `agents/design-build-pipeline`.
 
-The design is `docs/future/zodiac.md`. Its first slice, the reading core, is built and described in `docs/current/overview.md`; the rest of the design is not implemented. Forward-looking work lives in `docs/future/`, and `docs/current/` describes what is built.
+The design is `docs/future/zodiac.md`. The reading core and bootstrap naming are built and described in `docs/current/overview.md`. Forward-looking work lives in `docs/future/`, and `docs/current/` describes what is built.
 
 ## The design document
 
@@ -32,6 +32,12 @@ Trials against a private constellation happen outside this repository. Bring bac
 
 - Never use emoji.
 - Use mermaid diagrams in markdown documents, not ASCII art.
+
+## Roadmap
+
+This repo's roadmap lives in `docs/future/roadmap/` — one frontmatter-markdown item per file, per the roadmap convention in the grimoire (software/conventions/roadmap-convention.md). You may add items freely: write the file directly with required `title`, `state: inbox`, and `created:` (today, YYYY-MM-DD), optional `tags`/`source`/`log`, and a body that is a small, clear prompt -- the problem or solution to execute, not documentation of it; trust the code and the day's journal entry for what's discoverable, and point a `log:` stamp at the specific journal entry when a card leans on hard-won context. Everything above the first `##` heading is the prompt; supporting material that isn't the prompt goes in named sections below it (`## why` for justification, `## background` for a longer description), which are conventional, never required, and never validated. The filename is the slug of the title (lowercase ASCII, hyphens; discard every other character); never overwrite an existing file. Read sibling items for the shape.
+
+Hard rules: never touch `order.yaml` (priority is the operator's judgment, set at triage); never commit roadmap changes unless directed — the uncommitted diff is the review queue; never delete items; edits change only the lines that express them. Label the kind from the house set when one fits: defect, documentation, enhancement, epic, feature, story; add `spike` alongside it when the work carries unknowns that need discovery.
 
 ## Project memory
 

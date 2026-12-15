@@ -5,6 +5,7 @@ import "fmt"
 // Bootstrap is what an agent needs to start, in reading order. when Defects is
 // not empty the bootstrap has stopped, and no guidance is returned.
 type Bootstrap struct {
+	Name        string
 	Conventions Note
 	Entry       Note
 	LoadNow     []LoadedNote
@@ -30,9 +31,9 @@ type ListedNote struct {
 	Defect      *Defect
 }
 
-// Bootstrap assembles what the entry point in dir loads. links inside the
-// notes it loads are not followed.
-func (c *Constellation) Bootstrap(dir string) (*Bootstrap, error) {
+// Bootstrap assembles what the entry point in dir loads and draws a name for
+// an agent that is not already named. links inside loaded notes are not followed.
+func (c *Constellation) Bootstrap(dir string, named bool) (*Bootstrap, error) {
 	entry, err := c.ReadEntry(dir)
 	if err != nil {
 		return nil, err
@@ -80,6 +81,16 @@ func (c *Constellation) Bootstrap(dir string) (*Bootstrap, error) {
 	}
 	if len(result.Defects) > 0 {
 		return &Bootstrap{Defects: result.Defects, Warnings: result.Warnings}, nil
+	}
+	if !named {
+		lists, err := c.nameLists()
+		if err != nil {
+			return nil, err
+		}
+		result.Name, err = lists.Draw(c.random)
+		if err != nil {
+			return nil, fmt.Errorf("draw bootstrap name: %w", err)
+		}
 	}
 	return result, nil
 }

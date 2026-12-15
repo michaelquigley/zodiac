@@ -97,7 +97,7 @@ func readCases(t *testing.T) []readingCase {
 func zodiac(t *testing.T, args ...string) (stdout, stderr string, status int) {
 	t.Helper()
 	var out, errOut bytes.Buffer
-	status = run(context.Background(), args, strings.NewReader(""), &out, &errOut)
+	status = run(context.Background(), args, strings.NewReader(""), &out, &errOut, nil)
 	return out.String(), errOut.String(), status
 }
 
@@ -134,6 +134,7 @@ type sectionView struct {
 }
 
 type bootstrapView struct {
+	Name        string
 	Entry       string
 	Completes   bool
 	Conventions *struct{ Path, Text string }
@@ -221,11 +222,15 @@ func TestBootstrapCases(t *testing.T) {
 			assertDefects(t, "warnings", got.Warnings, warnings)
 
 			if !got.Completes {
+				if _, exists := decode[map[string]json.RawMessage](t, stdout)["name"]; exists {
+					t.Fatalf("a stopped bootstrap returned a name: %s", stdout)
+				}
 				if got.Conventions != nil || got.EntryPoint != nil || got.LoadNow != nil || got.LoadWhen != nil {
 					t.Fatalf("a stopped bootstrap returned guidance: %s", stdout)
 				}
 				return
 			}
+			assertName(t, got.Name)
 			if got.Conventions == nil || got.Conventions.Path != "modules/zodiac/v1/zodiac.md" || got.Conventions.Text == "" {
 				t.Errorf("conventions = %+v", got.Conventions)
 			}
@@ -568,7 +573,7 @@ func TestHumanOutputWriteFailureIsAFault(t *testing.T) {
 				t.Fatalf("written answer exits %d, want %d", status, tc.answer)
 			}
 			var errOut bytes.Buffer
-			status := run(context.Background(), args, strings.NewReader(""), &failingWriter{room: 8}, &errOut)
+			status := run(context.Background(), args, strings.NewReader(""), &failingWriter{room: 8}, &errOut, nil)
 			if status != exitFailure || errOut.String() != "zodiac: "+errWrite.Error()+"\n" {
 				t.Errorf("status = %d, stderr = %q, want %d and the write error", status, errOut.String(), exitFailure)
 			}

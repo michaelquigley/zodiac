@@ -11,7 +11,7 @@ import (
 
 func mustBootstrap(t *testing.T, c *Constellation, dir string) *Bootstrap {
 	t.Helper()
-	got, err := c.Bootstrap(dir)
+	got, err := c.Bootstrap(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +238,7 @@ func TestBootstrapRefusesMissingConventions(t *testing.T) {
 	root, c := assemble(t)
 	const dir = "agents/pilot/v1"
 	breakConventions(t, root, dir)
-	if got, err := c.Bootstrap(dir); err == nil || got != nil || !strings.Contains(err.Error(), "conventions") {
+	if got, err := c.Bootstrap(dir, false); err == nil || got != nil || !strings.Contains(err.Error(), "conventions") {
 		t.Fatalf("bootstrap = %+v, error = %v, want a conventions error", got, err)
 	}
 }

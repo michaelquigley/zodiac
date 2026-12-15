@@ -42,7 +42,7 @@ A link can name a section, as in `[[code-review#Vetoes]]`. The form being tried 
 
 A module is any sub-tree adopted as a unit. A tool is one reason to have one. Guidance that belongs to no tool, such as a process, a convention, or conduct, lives in a module of its own. How much goes into one module is a balance between ergonomics and room for extension and local change: a local difference copies the whole module, so a large one makes a small change expensive, and many small ones make a long `uses` list. That balance is natural to a system of this kind, and it is struck case by case.
 
-A constellation's tree holds three kinds of thing. Entry points define agents. Modules hold guidance: they are versioned, adopted as a unit, and changed in conversation with the operator. Records are the journal, the roster, and an agent's own records: they have no versions, they grow, and agents write them as they work.
+A constellation's tree holds three kinds of thing. Entry points define agents. Modules hold guidance: they are versioned, adopted as a unit, and changed in conversation with the operator. Records are the journal and an agent's own records: they have no versions, they grow, and agents write them as they work.
 
 The working expectation is that all guidance lives in modules, with no large unversioned body beside them. Material that has to be large and unstructured would probably be managed outside zodiac.
 
@@ -123,15 +123,15 @@ A frontmatter field recording each document's standing was considered. The worki
 
 Standing becomes a relation between a document and a reader, which is what lets two agents be on different versions without either being "the" adopted one. A field would restate all of this in a place that goes stale.
 
-### Names and the roster
+### Names
 
-The reading core issues no names. Naming waits for the roster, and nobody assigns names by hand in the meantime.
+An agent that completes a bootstrap through zodiac's tools is given a name of its own if it does not already have one, whoever starts the agent. An instance that never bootstraps, such as a subagent a harness spawns for a side task, is not given a name, and an agent can give one a name by bootstrapping it. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
 
-Once the roster is in place, every agent that bootstraps from a constellation gets a unique name. Bootstrapping from an entry point is what issues one, whoever starts the agent. An instance that never bootstraps, such as a subagent a harness spawns for a side task, is not issued a name, and an agent can give one a name by bootstrapping it. For an ephemeral agent the name signs journal entries and appears in audit trails. The same kind of name identifies a persistent digital being.
+The form is a given name, two plain nouns, and a hex word: written `thomas-amber-vale-3f9a`, spoken "Thomas". The first word is the everyday name and the full written form is the unambiguous one. There are no adjectives, because an adjective assigns a trait and a name is meant to supply identity, not a personality. The words come from curated lists. The working answer is that default lists ship inside the software and a constellation can replace them with lists of its own, kept in its tree. The lists are not guidance, and nothing an agent needs in order to read depends on them. The hex word is four characters of random bits, and it is there only to keep two agents from sharing a written name.
 
-The form is a given name plus two plain nouns: written `thomas-amber-vale`, spoken "Thomas". The first word is the everyday name and the full chord is the unambiguous one. There are no adjectives, because an adjective assigns a trait and a name is meant to supply identity, not a personality. The words come from curated lists kept as data in the tree, and the given name of a persistent being is not handed out again. An ephemeral agent is given its name. A being expected to persist chooses among a few candidates, since the name is the one thing it carries forward.
+An ephemeral agent's name is drawn by chance when it bootstraps, and `bootstrap` returns it with the guidance. Nothing is recorded when a name is drawn. The form makes two agents sharing a full name vanishingly unlikely, and nothing guarantees that they never do. zodiac keeps no roster, so it cannot say afterwards whose a name was, and what an agent runs on, its harness and its model, is written nowhere for now. Drawing a name writes nothing, so it works wherever the tree can be read, in a container as at home. An agent that already has a name tells `bootstrap` so, and none is drawn. That covers an agent bootstrapping again after compaction, a persistent being whose name was allocated by hand, and an agent named by a system outside zodiac. An agent that bootstraps again without saying so is offered another name and keeps the one it has. A reader with no tooling has no lists to draw from and goes without a name. This is the working approach, taken on the condition that nothing is recorded when a name is drawn.
 
-A roster records each launch: the name, and details such as the harness and the model. Recording those in the roster is what keeps them out of the identity. zodiac may hand an agent its name as part of bootstrap, and the roster and whatever serves it are part of the foundation. A name is always issued where the roster can be written. When an agent's own view of the constellation is read-only, as in a container, the name is issued at home before launch and arrives in the bootstrap prompt beside the entry point.
+A persistent being's name is allocated by hand, in conversation with the operator. A being expected to persist chooses among a few candidates, since the name is the one thing it carries forward. It needs no hex word, because the operator allocating it is the check, and its given name is not handed out again.
 
 On a persistent being's own records, there is a working concept and explicitly not a ruling: the operator can read them and does not edit them. A store the operator cannot read is a conversation for when persistent beings exist.
 
@@ -141,7 +141,7 @@ What an agent may write is narrower than what it may read. By default it appends
 
 The shared journal is the constellation's own. It is about the constellation: why guidance changed, and what agents noticed about the guidance while working. Memory about a project stays in that project's journal, outside zodiac.
 
-The journal is one file per agent per day, for example `journal/2026-12-08/thomas-amber-vale.md`. Each file has one writer, so two agents never collide, with or without tooling, and the filename says who wrote the entries. An agent needs its name before it writes.
+The journal is one file per agent per day, for example `journal/2026-12-08/thomas-amber-vale-3f9a.md`. Each file has one writer, so two agents never collide, with or without tooling, and the filename says who wrote the entries. An agent needs its name before it writes.
 
 Appends and replacements are treated differently. An append is never refused. A replacement is checked against a fingerprint of what the agent read and refused if the content has changed since. This much was found reasonable at this level of detail; the detail is not worked.
 
@@ -159,15 +159,15 @@ Michael treats digitals with respect and considers that part of the practice, no
 
 ## The software
 
-zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, the steward's tooling, and the roster. The conventions ship as a module in the tree.
+zodiac is one name for everything that ships together: the conventions, a framework, the bootstrap tooling, and the steward's tooling. The conventions ship as a module in the tree.
 
 The software ships with a stock set: modules and a handful of agents, there for completeness as a foundation for building new constellations. The stock agents are design, planning, implementation, and steward. The stock set is kept in this repository under `reference/`, laid out as a constellation root. It is kept apart from the constellation the software is tested with, which lives under `tests/` and is built from invented fixtures.
 
 The resolver and the other shared functionality are built as a framework, so that tools, extensions, and agents all build on one foundation and there is one answer to what a name means. This is an important part of the implementation, not a detail of it.
 
-The reading core reads an entry point and its `uses`, resolves a name or a section within that scope, assembles a bootstrap, and checks links for defects. The operator can run a check over the whole constellation from the command line. The server checks one entry point at a time. Writing, names and the roster, the constellation's journal, and the steward each have their own slice ahead.
+The reading core reads an entry point and its `uses`, resolves a name or a section within that scope, assembles a bootstrap, and checks links for defects. The operator can run a check over the whole constellation from the command line. The server checks one entry point at a time. A completed bootstrap draws an ephemeral name when the agent needs one. Writing, the constellation's journal, and the steward each have their own slice ahead.
 
-The framework reads the tree directly, with no database. An agent's world is the handful of sub-trees its entry point lists, small enough to walk on every call, which removes the synchronization step and every defect that comes from an index disagreeing with the files. One server serves one constellation. An agent names its entry point on every call, so the server needs no session and a restart loses nothing. Each answer is scoped to the entry point the call names, and the server does not police which entry point a caller names. Ranked and semantic search are given up in the core and can be built on the framework as an extension when a scope grows large.
+The framework reads the tree directly, with no database. An agent's world is the handful of sub-trees its entry point lists, small enough to walk on every call, which removes the synchronization step and every defect that comes from an index disagreeing with the files. One server serves one constellation. An agent names its entry point on every call, so the server needs no session and a restart loses nothing. Each answer's guidance is scoped to the entry point the call names, and the server does not police which entry point a caller names. Ranked and semantic search are given up in the core and can be built on the framework as an extension when a scope grows large.
 
 Lore's tasks, metrics, plotting, journal commands, and custodian do not carry over.
 
@@ -179,7 +179,6 @@ These came from agents in the design sessions. Michael has not decided them.
 - **A stock agent is a starting point the operator copies and then owns.** A stock entry point names where its modules are installed and which tools answer its names, so an operator with a different layout or different tools edits their copy. Tool-neutral role prose can also be shared as a module.
 - **Sweeping every entry point for defects ahead of time is the steward's.** What happens when a defect is hit at read time is settled in the model.
 - **The steward's tooling runs without the steward**, by hand, since checks are needed before persistent beings exist.
-- **The roster doubles as the bootstrap record**, one line per launch keyed by name, and one issuer checks it before a name is given out, because names people can say cannot be unique by chance.
 - **A persistent being is a name plus a sub-tree of its own records.** They are records and not modules, so no entry point lists them and they are not part of scope.
 - **Records a being can trust.** Entries are signed with the name and launch that wrote them, the journal is append-only, and the being is told plainly who can read its records.
 - **A name may carry facts that never change**, such as what a copy derives from, and never standing, which changes and would force a rename.
@@ -198,10 +197,10 @@ These came from agents in the design sessions. Michael has not decided them.
 | Role prose / tool guidance | Separate | Tool guidance lives with the tool, so swapping a tool swaps its guidance whole. |
 | Shared module / local difference | Copy and modify | One coherent statement beats a patch. Reopen only if copies become unmanageable. |
 | Standing / a status field | No field | Scope, git, and the journal already hold it. |
-| Name / role, model, vendor, harness | Separate | A name belongs to the participant; the roster records the rest. |
+| Name / role, model, vendor, harness | Separate | A name belongs to the participant and says nothing of what it runs on. |
 | Framework / tools built on it | Separate | One resolver for everything. |
 | zodiac / large unstructured material | Probably outside | All guidance in the tree is expected to live in modules; what has to be large and unstructured is managed elsewhere. |
-| Module / record | Separate | Guidance is versioned and changes in conversation; the journal and the roster grow and are written by agents as they work. |
+| Module / record | Separate | Guidance is versioned and changes in conversation; the journal grows and is written by agents as they work. |
 | Core / index | Separate | The core reads the tree. Reopen if an ordinary scope stops being small enough to scan. |
 | Mechanical checks / coherence | Separate | Resolving to a file does not show the guidance makes sense. |
 | Steward proposing / steward acting | Gate between them | Permission comes before execution. |
@@ -230,7 +229,7 @@ The conventions module gives the resolution rule in prose. A set of cases pins i
 6. **Concurrent writes.** Two agents append to one journal day; two agents replace the same note.
 7. **A steward plan.** The steward finds two modules in one scope that disagree, proposes a plan, waits, and executes after permission.
 
-In scenario 5 the reader and the software are judged against the same expected answers. The framework, the command line, and the server all run against the assembled cases. Scenario 4's comparison of records waits for names and a journal. Scenario 6 waits for writing, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
+In scenario 5 the reader and the software are judged against the same expected answers. The framework, the command line, and the server all run against the assembled cases. Scenario 4's comparison of records waits for the constellation's journal. Scenario 6 waits for writing, apart from journal appends, which one file per agent already settles. Scenario 7 waits for a steward.
 
 Scenarios 1 and 5 are judged with cold readers: fresh agents given an assembled copy of the tree outside this repository, the bootstrap sentence, and nothing else. An agent that has read this document knows the rule and would pass for the wrong reason, and an agent started inside this repository is handed a description of zodiac by its harness. Copying the tree out also rehearses the container case. The intent is that at least one reader runs on a different harness.
 
@@ -243,7 +242,8 @@ Scenarios 1 and 5 are judged with cold readers: fresh agents given an assembled 
 - **Registries, dependency solving, release automation.** Versions as directories are enough to start, and no need beyond that has shown itself.
 - **Any merge or overlay engine.** Ruled out in favor of copies.
 - **Generated bootstrap summaries.** Authoritative context comes from authored sources.
-- **A harness adapter that keeps the bootstrap in context.** An extension could place the assembled bootstrap where a particular harness keeps it. It waits until re-reading the entry point after compaction proves too weak, and it would not be part of the core.
+- **A harness adapter that keeps the bootstrap in context.** An extension could place the assembled bootstrap where a particular harness keeps it. It waits until re-reading the entry point after compaction proves too weak, and it would not be part of the core. A hook in the harness could also hand an agent its name back after compaction, which zodiac cannot do, because it records nothing and is not told when compaction happens.
+- **A record of launches, and one issuer to keep it.** A name that is guaranteed unique when it is given needs a single issuer, and with agents bootstrapping on many machines that is a persistent service on the operator's network. It would also be where a launch's harness and model are recorded. Nothing needs the guarantee or the record yet. Such an issuer could sit outside zodiac, since an agent named another way tells `bootstrap` not to draw. If a record is ever kept, it does not belong in the constellation's repository, where a file for every launch would sit in the review queue beside deliberate changes to guidance.
 - **A persistent-agent runtime, scheduling, and authentication.** Names and records are designed here; running agents and holding credentials are not zodiac's job.
 - **Access enforcement for personal records.** Conventions and attribution for now; enforcement waits for persistent beings and a real need.
 - **Collating the journal into one document per day.** The journal is written as one file per agent per day, and gathering a day into one document could be the steward's work. Whether that document is a view a tool renders on read, or a record the steward folds the files into, is left for a follow-on. The second would make the steward part of how the journal is written and would need a standing permission.

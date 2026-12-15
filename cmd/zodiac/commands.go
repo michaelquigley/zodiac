@@ -14,12 +14,13 @@ import (
 )
 
 func newBootstrapCommand(opts *options) *cobra.Command {
-	var asJSON bool
+	var asJSON, named bool
 	cmd := &cobra.Command{
 		Use:   "bootstrap <entry>",
-		Short: "assemble what an entry point loads",
+		Short: "assemble guidance and draw a name for a new agent",
 		Long: "Return the conventions note, the entry point, each \"Load now\" note, and the\n" +
-			"\"Load when\" list. A defect under \"Load now\" stops the bootstrap and exits 1.",
+			"\"Load when\" list. A completed bootstrap draws a name unless --named is set.\n" +
+			"A defect under \"Load now\" stops the bootstrap and exits 1.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := opts.open()
@@ -28,7 +29,7 @@ func newBootstrapCommand(opts *options) *cobra.Command {
 			}
 			defer c.Close()
 
-			b, err := c.Bootstrap(args[0])
+			b, err := c.Bootstrap(args[0], named)
 			if err != nil {
 				return err
 			}
@@ -47,6 +48,7 @@ func newBootstrapCommand(opts *options) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
+	cmd.Flags().BoolVar(&named, "named", false, "the agent already has a name; skip the draw")
 	return cmd
 }
 
@@ -149,13 +151,13 @@ func newServeCommand(opts *options) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			c, err := openRoot(root)
+			c, err := opts.openRoot(root)
 			if err != nil {
 				return err
 			}
 			c.Close()
 
-			server, err := mcpserver.New(func() (*constellation.Constellation, error) { return openRoot(root) })
+			server, err := mcpserver.New(func() (*constellation.Constellation, error) { return opts.openRoot(root) })
 			if err != nil {
 				return err
 			}

@@ -57,6 +57,7 @@ type Listed struct {
 type Bootstrap struct {
 	Entry       string    `dd:"entry"`
 	Completes   bool      `dd:"completes"`
+	Name        string    `dd:"name,+omitempty"`
 	Conventions *Note     `dd:"conventions"`
 	EntryPoint  *Note     `dd:"entry_point"`
 	LoadNow     *[]Loaded `dd:"load_now"`
@@ -127,6 +128,7 @@ func FromBootstrap(entry string, b *constellation.Bootstrap) Bootstrap {
 	if !out.Completes {
 		return out
 	}
+	out.Name = b.Name
 	out.Conventions = &Note{Path: b.Conventions.Path, Text: b.Conventions.Text}
 	out.EntryPoint = &Note{Path: b.Entry.Path, Text: b.Entry.Text}
 	loadNow := []Loaded{}

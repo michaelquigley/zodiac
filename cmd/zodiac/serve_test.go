@@ -34,14 +34,14 @@ func (b *syncBuffer) String() string {
 // serve runs `zodiac serve` with args on pipes and connects a client to its
 // stdin and stdout, so every byte the command writes to stdout has to be
 // protocol. finish ends the session and returns the exit status and stderr.
-func serve(t *testing.T, args ...string) (session *mcp.ClientSession, finish func() (int, string)) {
+func serve(t *testing.T, random io.Reader, args ...string) (session *mcp.ClientSession, finish func() (int, string)) {
 	t.Helper()
 	clientIn, serverOut := io.Pipe()
 	serverIn, clientOut := io.Pipe()
 	stderr := &syncBuffer{}
 	done := make(chan int, 1)
 	go func() {
-		status := run(context.Background(), append([]string{"serve"}, args...), serverIn, serverOut, stderr)
+		status := run(context.Background(), append([]string{"serve"}, args...), serverIn, serverOut, stderr, random)
 		_ = serverOut.Close()
 		done <- status
 	}()
@@ -69,21 +69,31 @@ func callText(t *testing.T, session *mcp.ClientSession, name string, args map[st
 	return res.Content[0].(*mcp.TextContent).Text, res.IsError
 }
 
+type zeroRandom struct{}
+
+func (zeroRandom) Read(p []byte) (int, error) {
+	clear(p)
+	return len(p), nil
+}
+
 // each tool, through `zodiac serve`, answers with the bytes `--json` prints,
 // less the newline, for every case.
 func TestServeMatchesTheCommandLine(t *testing.T) {
 	root := assemble(t)
 	t.Setenv(config.EnvRoot, root)
-	session, finish := serve(t)
+	session, finish := serve(t, zeroRandom{})
 
 	same := func(name string, args map[string]any, cli ...string) {
 		t.Helper()
 		got, isError := callText(t, session, name, args)
-		want, _, _ := zodiac(t, append([]string{name, "--json"}, cli...)...)
-		if isError || got+"\n" != want {
-			t.Errorf("%s %v = %s\nthe command line printed %s", name, args, got, want)
+		var stdout, stderr bytes.Buffer
+		run(context.Background(), append([]string{name, "--json"}, cli...), strings.NewReader(""), &stdout, &stderr, zeroRandom{})
+		if isError || stderr.Len() != 0 || got+"\n" != stdout.String() {
+			t.Errorf("%s %v = %s\nthe command line printed stdout %s, stderr %s", name, args, got, &stdout, &stderr)
 		}
 	}
+	entry := "agents/design/v1"
+	same("bootstrap", map[string]any{"entry": entry, "named": true}, entry, "--named")
 	for _, expected := range readCases(t) {
 		same("bootstrap", map[string]any{"entry": expected.Entry}, expected.Entry)
 		same("check", map[string]any{"entry": expected.Entry}, expected.Entry)
@@ -129,12 +139,12 @@ func TestServeMatchesTheCommandLine(t *testing.T) {
 func TestServeNeedsARoot(t *testing.T) {
 	assemble(t)
 	var out, errOut bytes.Buffer
-	status := run(context.Background(), []string{"serve"}, strings.NewReader(""), &out, &errOut)
+	status := run(context.Background(), []string{"serve"}, strings.NewReader(""), &out, &errOut, nil)
 	if status != exitFailure || out.Len() != 0 || errOut.String() != "zodiac: "+config.ErrNoRoot.Error()+"\n" {
 		t.Errorf("status %d, stdout %q, stderr %q", status, out.String(), errOut.String())
 	}
 
-	status = run(context.Background(), []string{"serve", "--root", t.TempDir() + "/no-constellation"}, strings.NewReader(""), &out, &errOut)
+	status = run(context.Background(), []string{"serve", "--root", t.TempDir() + "/no-constellation"}, strings.NewReader(""), &out, &errOut, nil)
 	if status != exitFailure || out.Len() != 0 || !strings.Contains(errOut.String(), "no-constellation") {
 		t.Errorf("status %d, stdout %q, stderr %q", status, out.String(), errOut.String())
 	}
@@ -143,7 +153,7 @@ func TestServeNeedsARoot(t *testing.T) {
 // --verbose logging goes to stderr and leaves stdout to the protocol.
 func TestServeLogsOnStderr(t *testing.T) {
 	root := assemble(t)
-	session, finish := serve(t, "--root", root, "--verbose")
+	session, finish := serve(t, nil, "--root", root, "--verbose")
 	if _, isError := callText(t, session, "check", map[string]any{"entry": "agents/design/v1"}); isError {
 		t.Fatal("check failed")
 	}
